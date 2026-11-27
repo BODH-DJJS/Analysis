@@ -1834,7 +1834,18 @@
                             <div class="rsec-sub">Select your branch, role, and personal details</div>
                             <div class="rgrid">
                                 <div class="rfl"><label>State <span class="rq">*</span></label><select name="state" id="regState" required onchange="populateRegBranches()"><option value="" disabled selected>Select State</option></select><div class="re">Please select your state</div></div>
-                                <div class="rfl"><label>Branch Name <span class="rq">*</span></label><select name="branchName" id="regBranch" required onchange="checkBranchRoleQuota(this.value)"><option value="" disabled selected>Select Branch</option></select><div class="re">Please select your branch</div></div>
+                                <div class="rfl">
+                                    <label>Branch Name <span class="rq">*</span></label>
+                                    <div style="display:flex; gap:8px; align-items:center;">
+                                        <select name="branchName" id="regBranch" required onchange="checkBranchRoleQuota(this.value)" style="flex:1;">
+                                            <option value="" disabled selected>Select Branch</option>
+                                        </select>
+                                        <button type="button" id="btnViewBranchStatus" onclick="openCurrentBranchQuotaModal()" style="display:none; padding:7px 12px; background:#eff6ff; border:1.5px solid #93c5fd; border-radius:8px; color:#1d4ed8; font-size:0.8rem; font-weight:700; cursor:pointer; white-space:nowrap; transition:all 0.15s ease;" title="View filled roles & vacancies for this branch">
+                                            📊 View Status
+                                        </button>
+                                    </div>
+                                    <div class="re">Please select your branch</div>
+                                </div>
 
                                 <!-- Real-time fetching progress bar -->
                                 <div id="branchFetchLoader" style="display:none; grid-column:1/-1; padding:10px 14px; background:#ecfdf5; border:1.5px solid #10b981; border-radius:10px; font-size:0.85rem; color:#065f46; box-shadow:0 2px 8px rgba(16,185,129,0.12);">
@@ -2020,20 +2031,31 @@
                 </div>
             </div>
             <!-- Branch Quota Status Modal -->
-            <div class="rov" id="branchQuotaModal" style="z-index:99999;">
-                <div class="rsc" style="max-width:460px; text-align:left; position:relative; box-shadow:0 25px 50px -12px rgba(0,0,0,0.25); border-radius:16px;">
-                    <button type="button" onclick="closeBranchQuotaModal()" style="position:absolute; top:14px; right:16px; background:transparent; border:none; font-size:1.4rem; color:#94a3b8; cursor:pointer; line-height:1;" title="Close">✕</button>
-                    <h3 style="font-size:1.2rem; color:#1e293b; margin-bottom:0.35rem; display:flex; align-items:center; gap:0.5rem; font-weight:700;">
-                        🏢 <span id="quotaBranchTitle">Branch</span> Role Status
-                    </h3>
-                    <p style="font-size:0.84rem; color:#64748b; margin-bottom:1rem;">Minimum required roles and current status for this branch:</p>
-                    <div id="quotaRoleList" style="display:flex; flex-direction:column; gap:0.65rem; margin-bottom:1.15rem;">
-                        <!-- Filled dynamically -->
+            <div class="rov" id="branchQuotaModal" style="z-index:99999; padding:12px; align-items:flex-start; overflow-y:auto;">
+                <div class="rsc" style="max-width:480px; width:100%; text-align:left; position:relative; box-shadow:0 25px 50px -12px rgba(0,0,0,0.3); border-radius:16px; margin:auto; max-height:calc(100vh - 30px); display:flex; flex-direction:column; padding:0; overflow:hidden;">
+                    <!-- Sticky Header with prominent Close button -->
+                    <div style="padding:16px 20px; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; background:#f8fafc;">
+                        <h3 style="font-size:1.15rem; color:#1e293b; margin:0; display:flex; align-items:center; gap:0.5rem; font-weight:700;">
+                            🏢 <span id="quotaBranchTitle">Branch</span> Role Status
+                        </h3>
+                        <button type="button" onclick="closeBranchQuotaModal()" style="background:#e2e8f0; hover:background:#cbd5e1; border:none; width:34px; height:34px; border-radius:50%; font-size:1.1rem; color:#475569; cursor:pointer; display:flex; align-items:center; justify-content:center; font-weight:700; flex-shrink:0; transition:all 0.2s;" title="Close Popup">✕</button>
                     </div>
-                    <div style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:10px; padding:0.75rem 0.95rem; font-size:0.83rem; color:#14532d; margin-bottom:1.2rem; line-height:1.45;">
-                        📌 <strong>Note:</strong> <em>This is the minimum requirement, you can submit more entries as well.</em>
+
+                    <!-- Scrollable Modal Body -->
+                    <div style="padding:18px 20px; overflow-y:auto; flex:1;">
+                        <p style="font-size:0.84rem; color:#64748b; margin-bottom:1rem;">Minimum required roles and current status for this branch:</p>
+                        <div id="quotaRoleList" style="display:flex; flex-direction:column; gap:0.65rem; margin-bottom:1rem;">
+                            <!-- Filled dynamically -->
+                        </div>
+                        <div style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:10px; padding:0.75rem 0.95rem; font-size:0.82rem; color:#14532d; line-height:1.45;">
+                            📌 <strong>Note:</strong> <em>This is the minimum requirement, you can submit more entries as well.</em>
+                        </div>
                     </div>
-                    <button type="button" class="rb rb-next" onclick="closeBranchQuotaModal()" style="width:100%; justify-content:center; padding:0.8rem 1rem; font-size:0.9rem;">Got It / Continue Filling</button>
+
+                    <!-- Sticky Footer with Continue Filling button -->
+                    <div style="padding:14px 20px; border-top:1px solid #e2e8f0; background:#f8fafc;">
+                        <button type="button" class="rb rb-next" onclick="closeBranchQuotaModal()" style="width:100%; justify-content:center; padding:0.8rem 1rem; font-size:0.92rem; font-weight:700;">Got It / Continue Filling Form →</button>
+                    </div>
                 </div>
             </div>
 
@@ -3831,6 +3853,14 @@
         // Branch Role Quota Real-Time Check Logic
         // ============================================================
         let branchProgressInterval = null;
+        let lastCheckedBranchName = '';
+        let lastCheckedBranchCounts = null;
+
+        function openCurrentBranchQuotaModal() {
+            if (lastCheckedBranchName && lastCheckedBranchCounts) {
+                displayBranchQuotaModal(lastCheckedBranchName, lastCheckedBranchCounts);
+            }
+        }
 
         async function checkBranchRoleQuota(branchName) {
             if (!branchName) return;
@@ -3838,6 +3868,7 @@
             const loader = document.getElementById('branchFetchLoader');
             const bar = document.getElementById('branchFetchBar');
             const percent = document.getElementById('branchFetchPercent');
+            const btnStatus = document.getElementById('btnViewBranchStatus');
 
             if (branchProgressInterval) clearInterval(branchProgressInterval);
 
@@ -3937,6 +3968,11 @@
                 setTimeout(() => {
                     if (loader) loader.style.display = 'none';
                     const counts = (data && data.counts) ? data.counts : { BBBH: 0, BBBM: 0, BSBH: 0, BSBM: 0 };
+                    lastCheckedBranchName = branchName;
+                    lastCheckedBranchCounts = counts;
+                    if (btnStatus) {
+                        btnStatus.style.display = 'inline-flex';
+                    }
                     displayBranchQuotaModal(branchName, counts);
                 }, 400);
 
@@ -3947,8 +3983,13 @@
                 if (percent) percent.textContent = '100%';
                 setTimeout(() => {
                     if (loader) loader.style.display = 'none';
-                    // Always show the quota requirements popup so the branch user is never left without feedback!
-                    displayBranchQuotaModal(branchName, { BBBH: 0, BBBM: 0, BSBH: 0, BSBM: 0 });
+                    const counts = { BBBH: 0, BBBM: 0, BSBH: 0, BSBM: 0 };
+                    lastCheckedBranchName = branchName;
+                    lastCheckedBranchCounts = counts;
+                    if (btnStatus) {
+                        btnStatus.style.display = 'inline-flex';
+                    }
+                    displayBranchQuotaModal(branchName, counts);
                 }, 500);
             }
         }
@@ -4000,6 +4041,12 @@
             const modal = document.getElementById('branchQuotaModal');
             if (modal) modal.classList.remove('show');
         }
+
+        // Close branch quota modal on outside click
+        window.addEventListener('click', function(e) {
+            const bqModal = document.getElementById('branchQuotaModal');
+            if (e.target === bqModal) closeBranchQuotaModal();
+        });
 
         document.getElementById('regForm').addEventListener('submit', async (e) => {
             e.preventDefault();
