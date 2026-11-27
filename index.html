@@ -5364,8 +5364,31 @@
             function renderBranchGroupSection(groupTitle, groupIcon, groupTheme, groupCategories, groupMembers) {
                 const { sectionBg, sectionBorder, headerBg, headerColor, badgeBg, badgeColor, badgeBorder } = groupTheme;
 
+                // Count how many members in this section belong to each of the 3 Categories
+                const catCounts = [
+                    { key: 'cat1', shortLabel: 'Cat 1: PR, Speaking & Counselling', norm: memberRespOptions[0].replace(/\s+/g, ' ').trim().toLowerCase(), count: 0 },
+                    { key: 'cat2', shortLabel: 'Cat 2: Reporting & Media', norm: memberRespOptions[1].replace(/\s+/g, ' ').trim().toLowerCase(), count: 0 },
+                    { key: 'cat3', shortLabel: 'Cat 3: Photo/Video & Editing', norm: memberRespOptions[2].replace(/\s+/g, ' ').trim().toLowerCase(), count: 0 }
+                ];
+                let unassignedCount = 0;
+
+                groupMembers.forEach(m => {
+                    const rUpper = (m.role || '').toUpperCase();
+                    const isHead = (rUpper.includes('BBBH') || rUpper.includes('BSBH'));
+                    const respNorm = (m.responsibility || '').replace(/\s+/g, ' ').trim().toLowerCase();
+                    if (isHead) {
+                        if (respNorm !== 'team coordination') unassignedCount++;
+                    } else {
+                        const matchedCat = catCounts.find(c => c.norm === respNorm);
+                        if (matchedCat) matchedCat.count++;
+                        else unassignedCount++;
+                    }
+                });
+
+                const missingCats = catCounts.filter(c => c.count === 0);
+
                 // Summary cards for this group (2 cards side-by-side)
-                let cardsHtml = `<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; margin-bottom:12px;">`;
+                let cardsHtml = `<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; margin-bottom:10px;">`;
                 groupCategories.forEach(cat => {
                     const statusBadge = (cat.left === 0)
                         ? `<span style="background:#dcfce7; color:#15803d; border:1px solid #86efac; font-size:0.74rem; font-weight:800; padding:2px 9px; border-radius:12px;">✓ ${cat.current}/${cat.target}</span>`
@@ -5381,6 +5404,29 @@
                     `;
                 });
                 cardsHtml += `</div>`;
+
+                // Category Coverage Highlighter Strip (Min 1 member in each of the 3 categories)
+                let catCoverageHtml = `
+                    <div style="background:#fff; border:1.5px solid ${missingCats.length > 0 ? '#fca5a5' : '#bbf7d0'}; border-radius:10px; padding:9px 12px; margin-bottom:12px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:7px;">
+                            <span style="font-size:0.76rem; font-weight:800; color:#334155;">📋 Responsibility Category Coverage (Min. 1 Member Each):</span>
+                            ${missingCats.length === 0
+                                ? `<span style="background:#dcfce7; color:#15803d; font-size:0.72rem; font-weight:800; padding:2px 8px; border-radius:10px;">✓ All 3 Categories Covered</span>`
+                                : `<span style="background:#fee2e2; color:#b91c1c; font-size:0.72rem; font-weight:800; padding:2px 8px; border-radius:10px;">⚠️ ${missingCats.length} Categor${missingCats.length > 1 ? 'ies' : 'y'} Missing</span>`
+                            }
+                        </div>
+                        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                            ${catCounts.map(c => {
+                                if (c.count >= 1) {
+                                    return `<span style="background:#ecfdf5; color:#065f46; border:1px solid #86efac; padding:3px 9px; border-radius:8px; font-size:0.73rem; font-weight:700;">✓ ${c.shortLabel} (${c.count})</span>`;
+                                } else {
+                                    return `<span style="background:#fef2f2; color:#b91c1c; border:1.5px solid #f87171; padding:3px 9px; border-radius:8px; font-size:0.73rem; font-weight:800;">⚠️ ${c.shortLabel} — Not Filled (0)</span>`;
+                                }
+                            }).join('')}
+                        </div>
+                        ${unassignedCount > 0 ? `<div style="margin-top:6px; font-size:0.73rem; color:#b45309; font-weight:700;">⚠️ ${unassignedCount} member${unassignedCount > 1 ? 's' : ''} below ${unassignedCount > 1 ? 'do' : 'does'} not have a responsibility selected (highlighted in yellow).</div>` : ''}
+                    </div>
+                `;
 
                 // Table of members in this group
                 let tableHtml = '';
@@ -5421,8 +5467,10 @@
                                         const statusId = `respStatus_${idx}`;
 
                                         let optionsHtml = '';
+                                        let isMissingResp = false;
                                         if (isHead) {
                                             const isCoord = (curRespNorm === 'team coordination');
+                                            if (!isCoord) isMissingResp = true;
                                             if (curResp && !isCoord) {
                                                 optionsHtml += `<option value="${escapeHtml(curResp)}" selected>${escapeHtml(curResp)} (Current)</option>`;
                                             }
@@ -5436,15 +5484,18 @@
                                                 optionsHtml += `<option value="${escapeHtml(opt)}" ${isMatch ? 'selected' : ''}>${escapeHtml(opt)}</option>`;
                                             });
                                             if (!matchedStandard) {
+                                                isMissingResp = true;
                                                 const placeholderText = curResp ? `${curResp} (Current)` : '-- Select Responsibility --';
                                                 optionsHtml = `<option value="${escapeHtml(curResp)}" selected disabled>${escapeHtml(placeholderText)}</option>` + optionsHtml;
                                             }
                                         }
 
                                         const headNeedsFix = isHead && curRespNorm !== 'team coordination';
+                                        const rowBg = isMissingResp ? '#fffbeb' : 'transparent';
+                                        const selBorder = isMissingResp ? '#f59e0b' : '#cbd5e1';
 
                                         return `
-                                        <tr style="border-bottom:1px solid #e2e8f0;">
+                                        <tr style="border-bottom:1px solid #e2e8f0; background:${rowBg};">
                                             <td style="padding:9px 10px; text-align:center; color:#94a3b8; font-weight:700;">${localIdx + 1}</td>
                                             <td style="padding:9px 12px; font-weight:700; color:#0f172a;">${mNameEsc}</td>
                                             <td style="padding:9px 12px;">
@@ -5466,7 +5517,7 @@
                                                     <select id="${selectId}"
                                                         ${(isHead && !headNeedsFix) ? 'disabled title="Branch Heads only have Team Coordination"' : ''}
                                                         onchange="onMemberRespSelectChange(${idx}, '${escapeHtml(curResp).replace(/'/g, "\\'")}')"
-                                                        style="flex:1; min-width:190px; padding:6px 8px; border:1.5px solid #cbd5e1; border-radius:6px; font-size:0.79rem; font-weight:600; color:#1e293b; background:${(isHead && !headNeedsFix) ? '#f1f5f9' : '#fff'}; cursor:${(isHead && !headNeedsFix) ? 'not-allowed' : 'pointer'};">
+                                                        style="flex:1; min-width:190px; padding:6px 8px; border:1.5px solid ${selBorder}; border-radius:6px; font-size:0.79rem; font-weight:600; color:#1e293b; background:${(isHead && !headNeedsFix) ? '#f1f5f9' : '#fff'}; cursor:${(isHead && !headNeedsFix) ? 'not-allowed' : 'pointer'};">
                                                         ${optionsHtml}
                                                     </select>
                                                     <button type="button" id="${btnId}"
@@ -5475,7 +5526,9 @@
                                                         💾 Save
                                                     </button>
                                                 </div>
-                                                <div id="${statusId}" style="font-size:0.72rem; margin-top:3px; min-height:14px;"></div>
+                                                <div id="${statusId}" style="font-size:0.72rem; margin-top:3px; min-height:14px;">
+                                                    ${isMissingResp ? '<span style="color:#b45309; font-weight:700;">⚠️ Responsibility not assigned</span>' : ''}
+                                                </div>
                                             </td>
                                         </tr>
                                         `;
@@ -5497,6 +5550,7 @@
                             <span style="font-size:0.73rem; color:#64748b;">Heads: <b>Team Coordination</b> &nbsp;|&nbsp; Members: <b>3 Categories</b></span>
                         </div>
                         ${cardsHtml}
+                        ${catCoverageHtml}
                         ${tableHtml}
                     </div>
                 `;
@@ -5625,10 +5679,9 @@
                         if (m) m.responsibility = newResp;
                     }
                     computeTrackerProcessedRows();
-                    btn.style.display = 'none';
-                    btn.disabled = false;
-                    btn.innerHTML = '💾 Save';
-                    if (statusEl) statusEl.innerHTML = `<span style="color:#15803d; font-weight:700;">✓ Updated (${escapeHtml(editorEmail || 'Saved')})</span>`;
+                    const stateEl = document.getElementById('modalBranchSub');
+                    const stateName = stateEl ? stateEl.textContent.split('•')[0].trim() : '';
+                    await showBranchModal(branchName, stateName);
                 } else {
                     throw new Error((json && json.message) || 'Server error updating responsibility');
                 }
