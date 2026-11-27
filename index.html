@@ -1292,6 +1292,442 @@
             .dst-districts-grid { grid-template-columns: 1fr; }
         }
 
+        /* ============================================================ */
+        /* Branch POC Details Modal (#branchMembersModal) Scoped UI     */
+        /* ============================================================ */
+        #branchMembersModal {
+            display: none;
+            position: fixed;
+            z-index: 10000;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+        #branchMembersModal .bm-dialog {
+            background: #f1f5f9;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 960px;
+            min-width: 0;
+            max-height: 92vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 25px 60px -12px rgba(15, 23, 42, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.16);
+            animation: regScaleIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        #branchMembersModal .bm-header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 58%, #1e1b4b 100%);
+            color: #ffffff;
+            padding: 18px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            flex-shrink: 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        #branchMembersModal .bm-header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
+        }
+        #branchMembersModal .bm-header-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.35), rgba(14, 165, 233, 0.28));
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            flex-shrink: 0;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+        }
+        #branchMembersModal .bm-title {
+            margin: 0;
+            font-size: 1.24rem;
+            font-weight: 800;
+            letter-spacing: -0.015em;
+            color: #ffffff;
+            line-height: 1.25;
+            word-break: break-word;
+        }
+        #branchMembersModal .bm-sub {
+            font-size: 0.8rem;
+            color: #cbd5e1;
+            margin-top: 3px;
+            font-weight: 500;
+        }
+        #branchMembersModal .bm-close-x {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #e2e8f0;
+            font-size: 1.05rem;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.18s ease;
+            flex-shrink: 0;
+        }
+        #branchMembersModal .bm-close-x:hover {
+            background: rgba(255, 255, 255, 0.24);
+            color: #ffffff;
+            transform: scale(1.05);
+        }
+        #branchMembersModal .bm-body {
+            padding: 20px 24px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            flex: 1;
+            min-width: 0;
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 transparent;
+        }
+        #branchMembersModal .bm-footer {
+            padding: 13px 24px;
+            background: #ffffff;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+        #branchMembersModal .bm-footer-hint {
+            font-size: 0.76rem;
+            color: #64748b;
+            font-weight: 500;
+        }
+        #branchMembersModal .bm-footer-close {
+            padding: 8px 20px;
+            background: #0f172a;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.85rem;
+            border: none;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+            white-space: nowrap;
+        }
+        #branchMembersModal .bm-footer-close:hover {
+            background: #1e293b;
+            transform: translateY(-1px);
+        }
+        #branchMembersModal .bm-hero {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 14px 18px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+        }
+        #branchMembersModal .bm-hero-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 240px;
+            flex: 1;
+        }
+        #branchMembersModal .bm-hero-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+        #branchMembersModal .bm-hero-stats {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        #branchMembersModal .bm-stat-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 11px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            color: #334155;
+            white-space: nowrap;
+        }
+        #branchMembersModal .bm-team-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+            margin-bottom: 18px;
+        }
+        #branchMembersModal .bm-team-hdr {
+            padding: 14px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        #branchMembersModal .bm-team-body {
+            padding: 16px 18px;
+        }
+        #branchMembersModal .bm-quota-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        #branchMembersModal .bm-quota-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 11px 14px;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        #branchMembersModal .bm-quota-card:hover {
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+        }
+        #branchMembersModal .bm-progress-track {
+            height: 5px;
+            background: #e2e8f0;
+            border-radius: 99px;
+            overflow: hidden;
+            margin-top: 9px;
+        }
+        #branchMembersModal .bm-progress-fill {
+            height: 100%;
+            border-radius: 99px;
+            transition: width 0.35s ease;
+        }
+        #branchMembersModal .bm-cov-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+        }
+        #branchMembersModal .bm-cov-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+        }
+        #branchMembersModal .bm-cov-item {
+            border-radius: 10px;
+            padding: 9px 11px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        #branchMembersModal .bm-cov-item.is-ok {
+            background: #ffffff;
+            border: 1px solid #bbf7d0;
+            border-left: 3.5px solid #10b981;
+        }
+        #branchMembersModal .bm-cov-item.is-miss {
+            background: #fef2f2;
+            border: 1px solid #fca5a5;
+            border-left: 3.5px solid #ef4444;
+        }
+        #branchMembersModal .bm-table-wrap {
+            overflow-x: auto;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+        }
+        #branchMembersModal .bm-table {
+            width: 100%;
+            min-width: 0;
+            border-collapse: collapse;
+            font-size: 0.83rem;
+            text-align: left;
+            box-shadow: none;
+            border-radius: 0;
+            overflow: visible;
+        }
+        #branchMembersModal .bm-table thead th {
+            background: #f8fafc;
+            color: #475569;
+            font-size: 0.71rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 10px 14px;
+            border-bottom: 1.5px solid #e2e8f0;
+            white-space: nowrap;
+        }
+        #branchMembersModal .bm-table tbody tr {
+            border-bottom: 1px solid #f1f5f9;
+            transition: background 0.14s ease;
+        }
+        #branchMembersModal .bm-table tbody tr:last-child {
+            border-bottom: none;
+        }
+        #branchMembersModal .bm-table tbody tr:hover {
+            background: #f8fafc;
+        }
+        #branchMembersModal .bm-table tbody tr.bm-row-missing {
+            background: #fffdf4;
+            box-shadow: inset 3.5px 0 0 #f59e0b;
+        }
+        #branchMembersModal .bm-table tbody tr.bm-row-missing:hover {
+            background: #fef9e7;
+        }
+        #branchMembersModal .bm-table td {
+            padding: 11px 14px;
+            vertical-align: middle;
+        }
+        #branchMembersModal .bm-idx-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 7px;
+            background: #f1f5f9;
+            color: #64748b;
+            font-size: 0.74rem;
+            font-weight: 700;
+        }
+        #branchMembersModal .bm-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.72rem;
+            font-weight: 800;
+            flex-shrink: 0;
+            letter-spacing: 0.02em;
+        }
+        #branchMembersModal .bm-edit-role-btn {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            padding: 4px 9px;
+            font-size: 0.71rem;
+            font-weight: 700;
+            color: #475569;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.15s ease;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+        #branchMembersModal .bm-edit-role-btn:hover {
+            background: #eff6ff;
+            border-color: #93c5fd;
+            color: #1d4ed8;
+        }
+        #branchMembersModal .bm-resp-select {
+            flex: 1;
+            min-width: 210px;
+            padding: 7px 10px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #1e293b;
+            font-family: inherit;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        #branchMembersModal .bm-resp-select:not(:disabled):focus {
+            outline: none;
+            border-color: #4f46e5 !important;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+        }
+        #branchMembersModal .bm-save-btn {
+            align-items: center;
+            gap: 4px;
+            padding: 7px 12px;
+            background: linear-gradient(135deg, #4f46e5, #4338ca);
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.28);
+            transition: all 0.15s ease;
+        }
+        #branchMembersModal .bm-save-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.36);
+        }
+        #branchMembersModal .bm-district-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-top: 4px solid #0d9488;
+            border-radius: 16px;
+            padding: 15px 18px;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+        }
+        #branchMembersModal .bm-resp-status {
+            font-size: 0.72rem;
+            margin-top: 5px;
+            line-height: 1.3;
+        }
+        #branchMembersModal .bm-resp-status:empty {
+            display: none;
+        }
+        @media (max-width: 720px) {
+            #branchMembersModal { padding: 8px; }
+            #branchMembersModal .bm-dialog { border-radius: 16px; max-height: 94vh; width: 100%; max-width: 100%; }
+            #branchMembersModal .bm-header { padding: 14px 16px; }
+            #branchMembersModal .bm-title { font-size: 1.05rem; }
+            #branchMembersModal .bm-body { padding: 12px 10px; }
+            #branchMembersModal .bm-footer { padding: 11px 14px; }
+            #branchMembersModal .bm-footer-hint { display: none; }
+            #branchMembersModal .bm-footer-close { width: 100%; }
+            #branchMembersModal .bm-hero { padding: 12px 14px; }
+            #branchMembersModal .bm-hero-left { min-width: 0; width: 100%; }
+            #branchMembersModal .bm-team-hdr { padding: 12px 14px; }
+            #branchMembersModal .bm-team-body { padding: 12px 10px; }
+            #branchMembersModal .bm-quota-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+            #branchMembersModal .bm-cov-grid { grid-template-columns: minmax(0, 1fr); gap: 7px; }
+            #branchMembersModal .bm-table-wrap { overflow-x: hidden; }
+            #branchMembersModal .bm-table thead { display: none; }
+            #branchMembersModal .bm-table,
+            #branchMembersModal .bm-table tbody { display: block; width: 100%; max-width: 100%; min-width: 0 !important; }
+            #branchMembersModal .bm-table tbody tr {
+                display: grid;
+                grid-template-columns: 28px minmax(0, 1fr);
+                gap: 8px 8px;
+                padding: 12px 10px;
+                border-bottom: 1px solid #e2e8f0;
+                width: 100%;
+            }
+            #branchMembersModal .bm-table tbody td { padding: 0; min-width: 0; max-width: 100%; }
+            #branchMembersModal .bm-table tbody td:nth-child(1) { align-self: center; }
+            #branchMembersModal .bm-table tbody td:nth-child(2) { align-self: center; }
+            #branchMembersModal .bm-table tbody td:nth-child(3),
+            #branchMembersModal .bm-table tbody td:nth-child(4) { grid-column: 1 / -1; }
+            #branchMembersModal .bm-resp-select { min-width: 0; max-width: 100%; width: 100%; text-overflow: ellipsis; }
+        }
+
     </style>
 </head>
 <body>
@@ -1726,27 +2162,31 @@
                 </div>
 
                 <!-- Branch Members & Pending Roles Modal -->
-                <div id="branchMembersModal" style="display:none; position:fixed; z-index:10000; left:0; top:0; width:100%; height:100%; background:rgba(15,23,42,0.65); backdrop-filter:blur(4px); justify-content:center; align-items:center; padding:16px;">
-                    <div style="background:#fff; border-radius:16px; width:100%; max-width:880px; max-height:90vh; overflow-y:auto; box-shadow:0 20px 40px rgba(0,0,0,0.25); border:1px solid #e2e8f0; animation:regScaleIn 0.25s ease;">
+                <div id="branchMembersModal" style="display:none;">
+                    <div class="bm-dialog">
                         <!-- Modal Header -->
-                        <div style="background:linear-gradient(135deg, #1e293b, #0f172a); color:#fff; padding:18px 24px; border-radius:16px 16px 0 0; display:flex; justify-content:space-between; align-items:center;">
-                            <div>
-                                <h3 id="branchModalTitle" style="margin:0; font-size:1.2rem; font-weight:800; display:flex; align-items:center; gap:8px;">
-                                    <span>🏢</span> <span id="modalBranchName">Branch Name</span>
-                                </h3>
-                                <div id="modalBranchSub" style="font-size:0.8rem; color:#94a3b8; margin-top:3px;">State • POC Team Leaders</div>
+                        <div class="bm-header">
+                            <div class="bm-header-left">
+                                <div class="bm-header-icon">🏢</div>
+                                <div>
+                                    <h3 id="branchModalTitle" class="bm-title">
+                                        <span id="modalBranchName">Branch Name</span>
+                                    </h3>
+                                    <div id="modalBranchSub" class="bm-sub">State • POC Team Leaders Breakdown</div>
+                                </div>
                             </div>
-                            <button onclick="closeBranchModal()" style="background:rgba(255,255,255,0.15); border:none; color:#fff; font-size:1.2rem; width:34px; height:34px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background 0.2s;">✕</button>
+                            <button onclick="closeBranchModal()" class="bm-close-x" title="Close">✕</button>
                         </div>
                         
                         <!-- Modal Body -->
-                        <div id="branchModalBody" style="padding:20px 24px;">
+                        <div id="branchModalBody" class="bm-body">
                             <!-- Filled dynamically by showBranchModal -->
                         </div>
 
                         <!-- Modal Footer -->
-                        <div style="padding:14px 24px; background:#f8fafc; border-top:1px solid #e2e8f0; text-align:right; border-radius:0 0 16px 16px;">
-                            <button onclick="closeBranchModal()" style="padding:8px 20px; background:#e2e8f0; color:#334155; font-weight:700; font-size:0.88rem; border:none; border-radius:8px; cursor:pointer;">बंद करें / Close</button>
+                        <div class="bm-footer">
+                            <span class="bm-footer-hint">💡 Edit role or select a responsibility from the dropdown &amp; click Save.</span>
+                            <button onclick="closeBranchModal()" class="bm-footer-close">बंद करें / Close</button>
                         </div>
                     </div>
                 </div>
@@ -5340,9 +5780,10 @@
             // Render temporary loading state if fetching
             if (!members) {
                 bodyEl.innerHTML = `
-                    <div style="text-align:center; padding:30px; color:#64748b;">
+                    <div style="background:#fff; border:1px solid #e2e8f0; border-radius:16px; text-align:center; padding:42px 24px; color:#64748b; box-shadow:0 4px 12px rgba(15,23,42,0.04);">
                         <div style="font-size:2rem; animation:rSpin 1s linear infinite; display:inline-block; margin-bottom:10px;">⏳</div>
-                        <div style="font-weight:600;">Fetching member names for ${branchName}...</div>
+                        <div style="font-weight:700; color:#334155; font-size:0.95rem;">Fetching member details for ${escapeHtml(branchName)}...</div>
+                        <div style="font-size:0.78rem; color:#94a3b8; margin-top:4px;">Loading POC roles &amp; responsibilities</div>
                     </div>
                 `;
 
@@ -5367,6 +5808,41 @@
 
             members = members || [];
 
+            // Helper for clean JS string inside HTML inline handlers + initials
+            const escJsAttr = (s) => escapeHtml(String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
+            const getInitials = (name) => {
+                const cleaned = String(name || '').trim().replace(/^(br|bro|brother|sis|sister|bk|dr|mr|mrs|ms|shri|smt)\.?\s+/i, '');
+                const parts = cleaned.split(/\s+/).filter(Boolean);
+                if (parts.length === 0) return '?';
+                if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+                return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+            };
+
+            // Split & Sort Brothers vs Sisters first so hero summary reflects accurate counts
+            const brothersMembers = members
+                .filter(m => {
+                    const r = (m.role || '').toUpperCase();
+                    return r.includes('BBBH') || r.includes('BBBM') || (!r.includes('BSBH') && !r.includes('BSBM'));
+                })
+                .sort((a, b) => {
+                    const aHead = (a.role || '').toUpperCase().includes('BBBH') ? 0 : 1;
+                    const bHead = (b.role || '').toUpperCase().includes('BBBH') ? 0 : 1;
+                    if (aHead !== bHead) return aHead - bHead;
+                    return (a.name || '').localeCompare(b.name || '');
+                });
+
+            const sistersMembers = members
+                .filter(m => {
+                    const r = (m.role || '').toUpperCase();
+                    return r.includes('BSBH') || r.includes('BSBM');
+                })
+                .sort((a, b) => {
+                    const aHead = (a.role || '').toUpperCase().includes('BSBH') ? 0 : 1;
+                    const bHead = (b.role || '').toUpperCase().includes('BSBH') ? 0 : 1;
+                    if (aHead !== bHead) return aHead - bHead;
+                    return (a.name || '').localeCompare(b.name || '');
+                });
+
             // Calculate Remaining Requirements
             const bbbhLeft = Math.max(0, 1 - (counts.BBBH || 0));
             const bbbmLeft = Math.max(0, 3 - (counts.BBBM || 0));
@@ -5376,42 +5852,43 @@
 
             // Group members by Role
             const roleCategories = [
-                { key: 'BBBH', title: 'Bodh Branch Head (Brothers)', target: 1, current: counts.BBBH || 0, left: bbbhLeft, bg: '#eff6ff', border: '#bfdbfe', color: '#1e40af' },
-                { key: 'BBBM', title: 'Bodh Branch Member (Brothers)', target: 3, current: counts.BBBM || 0, left: bbbmLeft, bg: '#eff6ff', border: '#bfdbfe', color: '#1e40af' },
-                { key: 'BSBH', title: 'Bodh Branch Head (Sisters)', target: 1, current: counts.BSBH || 0, left: bsbhLeft, bg: '#fdf2f8', border: '#fbcfe8', color: '#9d174d' },
-                { key: 'BSBM', title: 'Bodh Branch Member (Sisters)', target: 3, current: counts.BSBM || 0, left: bsbmLeft, bg: '#fdf2f8', border: '#fbcfe8', color: '#9d174d' }
+                { key: 'BBBH', title: 'Bodh Branch Head (Brothers)', target: 1, current: counts.BBBH || 0, left: bbbhLeft },
+                { key: 'BBBM', title: 'Bodh Branch Member (Brothers)', target: 3, current: counts.BBBM || 0, left: bbbmLeft },
+                { key: 'BSBH', title: 'Bodh Branch Head (Sisters)', target: 1, current: counts.BSBH || 0, left: bsbhLeft },
+                { key: 'BSBM', title: 'Bodh Branch Member (Sisters)', target: 3, current: counts.BSBM || 0, left: bsbmLeft }
             ];
 
             let modalHtml = '';
 
-            // Top Status Overview Banner
-            if (totalLeft === 0) {
-                modalHtml += `
-                    <div style="background:#ecfdf5; border:1.5px solid #a7f3d0; border-radius:12px; padding:12px 16px; margin-bottom:18px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-                        <div style="display:flex; align-items:center; gap:8px;">
-                            <span style="font-size:1.4rem;">🎉</span>
-                            <div>
-                                <div style="font-weight:800; color:#065f46; font-size:0.95rem;">All POC Roles Completed!</div>
-                                <div style="font-size:0.78rem; color:#047857;">All 8 required team leaders (2 Heads + 6 Members) have submitted.</div>
+            // Top Status Overview Hero Card
+            const isComplete = (totalLeft === 0);
+            modalHtml += `
+                <div class="bm-hero" style="border-left:5px solid ${isComplete ? '#10b981' : '#f59e0b'};">
+                    <div class="bm-hero-left">
+                        <div class="bm-hero-icon" style="background:${isComplete ? '#ecfdf5' : '#fffbeb'}; border:1px solid ${isComplete ? '#a7f3d0' : '#fde68a'};">
+                            ${isComplete ? '🎉' : '⚠️'}
+                        </div>
+                        <div>
+                            <div style="font-weight:800; color:${isComplete ? '#065f46' : '#92400e'}; font-size:0.98rem; line-height:1.25;">
+                                ${isComplete ? 'All POC Roles Completed!' : `${totalLeft} Leader${totalLeft > 1 ? 's' : ''} Still Left To Fill`}
+                            </div>
+                            <div style="font-size:0.78rem; color:${isComplete ? '#047857' : '#b45309'}; margin-top:2px;">
+                                ${isComplete
+                                    ? 'All 8 required team leaders (2 Heads + 6 Members) have submitted.'
+                                    : 'Please identify and follow up with branch volunteers for pending roles below.'}
                             </div>
                         </div>
-                        <span style="background:#10b981; color:#fff; font-weight:800; font-size:0.78rem; padding:4px 12px; border-radius:20px;">✓ COMPLETED</span>
                     </div>
-                `;
-            } else {
-                modalHtml += `
-                    <div style="background:#fffbeb; border:1.5px solid #fde68a; border-radius:12px; padding:12px 16px; margin-bottom:18px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-                        <div style="display:flex; align-items:center; gap:8px;">
-                            <span style="font-size:1.4rem;">⚠️</span>
-                            <div>
-                                <div style="font-weight:800; color:#92400e; font-size:0.95rem;">${totalLeft} Leader${totalLeft > 1 ? 's' : ''} Still Left To Fill</div>
-                                <div style="font-size:0.78rem; color:#b45309;">Please identify and follow up with branch volunteers for pending roles below.</div>
-                            </div>
-                        </div>
-                        <span style="background:#f59e0b; color:#fff; font-weight:800; font-size:0.78rem; padding:4px 12px; border-radius:20px;">⚠️ ${totalLeft} LEFT</span>
+                    <div class="bm-hero-stats">
+                        <span class="bm-stat-chip">👥 <b>${members.length}</b> Total</span>
+                        <span class="bm-stat-chip" style="background:#eff6ff; border-color:#bfdbfe; color:#1e40af;">👨 <b>${brothersMembers.length}</b> Brothers</span>
+                        <span class="bm-stat-chip" style="background:#fdf2f8; border-color:#fbcfe8; color:#9d174d;">👩 <b>${sistersMembers.length}</b> Sisters</span>
+                        <span style="background:${isComplete ? '#10b981' : '#f59e0b'}; color:#fff; font-weight:800; font-size:0.74rem; padding:5px 12px; border-radius:20px; letter-spacing:0.02em; box-shadow:0 2px 6px ${isComplete ? 'rgba(16,185,129,0.28)' : 'rgba(245,158,11,0.28)'}; white-space:nowrap;">
+                            ${isComplete ? '✓ COMPLETED' : `⚠️ ${totalLeft} LEFT`}
+                        </span>
                     </div>
-                `;
-            }
+                </div>
+            `;
 
             const roleFullNameMap = {
                 BBBH: 'Bodh Branch Head (Brothers)',
@@ -5428,14 +5905,14 @@
 
             let globalRowCounter = 0;
 
-            function renderBranchGroupSection(groupTitle, groupIcon, groupTheme, groupCategories, groupMembers) {
-                const { sectionBg, sectionBorder, headerBg, headerColor, badgeBg, badgeColor, badgeBorder } = groupTheme;
+            function renderBranchGroupSection(groupTitle, groupSubCode, groupIcon, groupTheme, groupCategories, groupMembers) {
+                const { accentColor, headerGrad, headerColor, badgeBg, badgeColor, badgeBorder, avatarBg, avatarColor, headAvatarBg } = groupTheme;
 
                 // Count how many members in this section belong to each of the 3 Categories
                 const catCounts = [
-                    { key: 'cat1', shortLabel: 'Cat 1: PR, Speaking & Counselling', norm: memberRespOptions[0].replace(/\s+/g, ' ').trim().toLowerCase(), count: 0 },
-                    { key: 'cat2', shortLabel: 'Cat 2: Reporting & Media', norm: memberRespOptions[1].replace(/\s+/g, ' ').trim().toLowerCase(), count: 0 },
-                    { key: 'cat3', shortLabel: 'Cat 3: Photo/Video & Editing', norm: memberRespOptions[2].replace(/\s+/g, ' ').trim().toLowerCase(), count: 0 }
+                    { key: 'cat1', catTag: 'Category 1', catDesc: 'PR, Speaking & Counselling', norm: memberRespOptions[0].replace(/\s+/g, ' ').trim().toLowerCase(), count: 0 },
+                    { key: 'cat2', catTag: 'Category 2', catDesc: 'Reporting, Media & Other', norm: memberRespOptions[1].replace(/\s+/g, ' ').trim().toLowerCase(), count: 0 },
+                    { key: 'cat3', catTag: 'Category 3', catDesc: 'Photo/Video & Editing', norm: memberRespOptions[2].replace(/\s+/g, ' ').trim().toLowerCase(), count: 0 }
                 ];
                 let unassignedCount = 0;
 
@@ -5454,19 +5931,27 @@
 
                 const missingCats = catCounts.filter(c => c.count === 0);
 
-                // Summary cards for this group (2 cards side-by-side)
-                let cardsHtml = `<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; margin-bottom:10px;">`;
+                // Role Quota KPI Cards (2 cards side-by-side)
+                let cardsHtml = `<div class="bm-quota-grid">`;
                 groupCategories.forEach(cat => {
+                    const pct = Math.min(100, Math.round((cat.current / Math.max(1, cat.target)) * 100));
+                    const isOver = cat.current > cat.target;
+                    const barColor = (cat.left === 0) ? (isOver ? '#db2777' : '#10b981') : (cat.current > 0 ? '#f59e0b' : '#ef4444');
                     const statusBadge = (cat.left === 0)
-                        ? `<span style="background:#dcfce7; color:#15803d; border:1px solid #86efac; font-size:0.74rem; font-weight:800; padding:2px 9px; border-radius:12px;">✓ ${cat.current}/${cat.target}</span>`
-                        : `<span style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; font-size:0.74rem; font-weight:800; padding:2px 9px; border-radius:12px;">⚠️ ${cat.left} Left (${cat.current}/${cat.target})</span>`;
+                        ? `<span style="background:${isOver ? '#fce7f3' : '#dcfce7'}; color:${isOver ? '#9d174d' : '#15803d'}; border:1px solid ${isOver ? '#f9a8d4' : '#86efac'}; font-size:0.73rem; font-weight:800; padding:3px 10px; border-radius:20px; white-space:nowrap;">${isOver ? '★' : '✓'} ${cat.current}/${cat.target}</span>`
+                        : `<span style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; font-size:0.73rem; font-weight:800; padding:3px 10px; border-radius:20px; white-space:nowrap;">⚠️ ${cat.left} Left (${cat.current}/${cat.target})</span>`;
                     cardsHtml += `
-                        <div style="background:#fff; border:1.5px solid ${sectionBorder}; border-radius:10px; padding:10px 12px; display:flex; flex-direction:column; gap:4px;">
-                            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                                <span style="font-weight:800; color:${headerColor}; font-size:0.86rem;">${groupIcon} ${cat.key}</span>
+                        <div class="bm-quota-card">
+                            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                                <div style="min-width:0;">
+                                    <div style="font-size:0.84rem; font-weight:800; color:#0f172a; line-height:1.25;">${cat.title}</div>
+                                    <span style="display:inline-block; margin-top:4px; background:${badgeBg}; color:${badgeColor}; border:1px solid ${badgeBorder}; padding:1px 7px; border-radius:5px; font-weight:800; font-size:0.68rem; letter-spacing:0.03em;">${groupIcon} ${cat.key}</span>
+                                </div>
                                 ${statusBadge}
                             </div>
-                            <div style="font-size:0.76rem; color:#475569; font-weight:700;">${cat.title}</div>
+                            <div class="bm-progress-track">
+                                <div class="bm-progress-fill" style="width:${pct}%; background:${barColor};"></div>
+                            </div>
                         </div>
                     `;
                 });
@@ -5474,24 +5959,40 @@
 
                 // Category Coverage Highlighter Strip (Min 1 member in each of the 3 categories)
                 let catCoverageHtml = `
-                    <div style="background:#fff; border:1.5px solid ${missingCats.length > 0 ? '#fca5a5' : '#bbf7d0'}; border-radius:10px; padding:9px 12px; margin-bottom:12px;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:7px;">
-                            <span style="font-size:0.76rem; font-weight:800; color:#334155;">📋 Responsibility Category Coverage (Min. 1 Member Each):</span>
+                    <div class="bm-cov-box" style="border-color:${missingCats.length > 0 ? '#fecaca' : '#bbf7d0'};">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:9px;">
+                            <span style="font-size:0.76rem; font-weight:800; color:#334155;">📋 Responsibility Category Coverage <span style="font-weight:600; color:#64748b;">(Min. 1 Member Each)</span></span>
                             ${missingCats.length === 0
-                                ? `<span style="background:#dcfce7; color:#15803d; font-size:0.72rem; font-weight:800; padding:2px 8px; border-radius:10px;">✓ All 3 Categories Covered</span>`
-                                : `<span style="background:#fee2e2; color:#b91c1c; font-size:0.72rem; font-weight:800; padding:2px 8px; border-radius:10px;">⚠️ ${missingCats.length} Categor${missingCats.length > 1 ? 'ies' : 'y'} Missing</span>`
+                                ? `<span style="background:#dcfce7; color:#15803d; border:1px solid #86efac; font-size:0.71rem; font-weight:800; padding:2px 9px; border-radius:20px;">✓ All 3 Covered</span>`
+                                : `<span style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; font-size:0.71rem; font-weight:800; padding:2px 9px; border-radius:20px;">⚠️ ${missingCats.length} Categor${missingCats.length > 1 ? 'ies' : 'y'} Missing</span>`
                             }
                         </div>
-                        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                        <div class="bm-cov-grid">
                             ${catCounts.map(c => {
                                 if (c.count >= 1) {
-                                    return `<span style="background:#ecfdf5; color:#065f46; border:1px solid #86efac; padding:3px 9px; border-radius:8px; font-size:0.73rem; font-weight:700;">✓ ${c.shortLabel} (${c.count})</span>`;
+                                    return `
+                                        <div class="bm-cov-item is-ok">
+                                            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                                                <span style="font-size:0.71rem; font-weight:800; color:#047857; text-transform:uppercase; letter-spacing:0.03em;">${c.catTag}</span>
+                                                <span style="background:#dcfce7; color:#15803d; padding:1px 7px; border-radius:10px; font-size:0.7rem; font-weight:800;">✓ ${c.count}</span>
+                                            </div>
+                                            <div style="font-size:0.74rem; color:#334155; font-weight:600; line-height:1.25;">${c.catDesc}</div>
+                                        </div>
+                                    `;
                                 } else {
-                                    return `<span style="background:#fef2f2; color:#b91c1c; border:1.5px solid #f87171; padding:3px 9px; border-radius:8px; font-size:0.73rem; font-weight:800;">⚠️ ${c.shortLabel} — Not Filled (0)</span>`;
+                                    return `
+                                        <div class="bm-cov-item is-miss">
+                                            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                                                <span style="font-size:0.71rem; font-weight:800; color:#b91c1c; text-transform:uppercase; letter-spacing:0.03em;">${c.catTag}</span>
+                                                <span style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; padding:1px 7px; border-radius:10px; font-size:0.7rem; font-weight:800;">0 • Missing</span>
+                                            </div>
+                                            <div style="font-size:0.74rem; color:#991b1b; font-weight:600; line-height:1.25;">${c.catDesc}</div>
+                                        </div>
+                                    `;
                                 }
                             }).join('')}
                         </div>
-                        ${unassignedCount > 0 ? `<div style="margin-top:6px; font-size:0.73rem; color:#b45309; font-weight:700;">⚠️ ${unassignedCount} member${unassignedCount > 1 ? 's' : ''} below ${unassignedCount > 1 ? 'do' : 'does'} not have a responsibility selected (highlighted in yellow).</div>` : ''}
+                        ${unassignedCount > 0 ? `<div style="margin-top:9px; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:6px 10px; font-size:0.73rem; color:#b45309; font-weight:700;">⚠️ ${unassignedCount} member${unassignedCount > 1 ? 's' : ''} below ${unassignedCount > 1 ? 'do' : 'does'} not have a responsibility assigned yet (highlighted in amber).</div>` : ''}
                     </div>
                 `;
 
@@ -5499,35 +6000,39 @@
                 let tableHtml = '';
                 if (groupMembers.length === 0) {
                     tableHtml = `
-                        <div style="background:#fff; border:1px dashed ${sectionBorder}; border-radius:10px; padding:16px; text-align:center; color:#94a3b8; font-size:0.84rem; font-style:italic;">
-                            No members have submitted in this section yet.
+                        <div style="background:#f8fafc; border:1.5px dashed #cbd5e1; border-radius:12px; padding:22px 16px; text-align:center; color:#94a3b8; font-size:0.84rem;">
+                            <div style="font-size:1.3rem; margin-bottom:4px; opacity:0.7;">👥</div>
+                            <div style="font-style:italic;">No members have submitted in this section yet.</div>
                         </div>
                     `;
                 } else {
                     tableHtml = `
-                        <div style="overflow-x:auto; background:#fff; border:1px solid ${sectionBorder}; border-radius:10px;">
-                            <table style="width:100%; border-collapse:collapse; font-size:0.83rem; text-align:left;">
+                        <div class="bm-table-wrap">
+                            <table class="bm-table">
                                 <thead>
-                                    <tr style="background:${headerBg}; color:${headerColor}; border-bottom:1.5px solid ${sectionBorder};">
-                                        <th style="padding:9px 10px; width:36px; text-align:center;">#</th>
-                                        <th style="padding:9px 12px; min-width:140px;">Member Name</th>
-                                        <th style="padding:9px 12px; min-width:190px;">Role</th>
-                                        <th style="padding:9px 12px; min-width:270px;">Current Branch Responsibilities (Col T)</th>
+                                    <tr>
+                                        <th style="width:44px; text-align:center;">#</th>
+                                        <th style="min-width:175px;">Member Name</th>
+                                        <th style="min-width:215px;">Role</th>
+                                        <th style="min-width:280px;">Current Branch Responsibilities (Col T)</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     ${groupMembers.map((m, localIdx) => {
                                         const idx = globalRowCounter++;
-                                        const mNameEsc = escapeHtml(m.name || 'N/A');
-                                        const mBranchEsc = escapeHtml(branchName);
+                                        const rawName = m.name || 'N/A';
+                                        const mNameEsc = escapeHtml(rawName);
+                                        const mNameJs = escJsAttr(rawName);
+                                        const mBranchJs = escJsAttr(branchName);
                                         const mRoleUpper = (m.role || '').toUpperCase();
                                         const mRoleCode = ['BBBH', 'BBBM', 'BSBH', 'BSBM'].find(k => mRoleUpper.includes(k)) || mRoleUpper || 'MEMBER';
                                         const mRoleFull = roleFullNameMap[mRoleCode] || (m.role || 'Member');
-                                        const mRoleEsc = escapeHtml(m.role || 'Member');
-                                        const mRow = m.row || '';
+                                        const mRoleJs = escJsAttr(m.role || 'Member');
+                                        const mRowJs = escJsAttr(m.row || '');
                                         const curResp = (m.responsibility || '').trim();
                                         const curRespNorm = curResp.replace(/\s+/g, ' ').trim().toLowerCase();
                                         const isHead = (mRoleCode === 'BBBH' || mRoleCode === 'BSBH');
+                                        const initials = escapeHtml(getInitials(rawName));
 
                                         const selectId = `respSelect_${idx}`;
                                         const btnId = `respSaveBtn_${idx}`;
@@ -5558,44 +6063,57 @@
                                         }
 
                                         const headNeedsFix = isHead && curRespNorm !== 'team coordination';
-                                        const rowBg = isMissingResp ? '#fffbeb' : 'transparent';
                                         const selBorder = isMissingResp ? '#f59e0b' : '#cbd5e1';
+                                        const isLockedHead = (isHead && !headNeedsFix);
 
                                         return `
-                                        <tr style="border-bottom:1px solid #e2e8f0; background:${rowBg};">
-                                            <td style="padding:9px 10px; text-align:center; color:#94a3b8; font-weight:700;">${localIdx + 1}</td>
-                                            <td style="padding:9px 12px; font-weight:700; color:#0f172a;">${mNameEsc}</td>
-                                            <td style="padding:9px 12px;">
-                                                <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
-                                                    <div>
+                                        <tr class="${isMissingResp ? 'bm-row-missing' : ''}">
+                                            <td style="text-align:center;">
+                                                <span class="bm-idx-badge">${localIdx + 1}</span>
+                                            </td>
+                                            <td>
+                                                <div style="display:flex; align-items:center; gap:10px;">
+                                                    <span class="bm-avatar" style="background:${isHead ? headAvatarBg : avatarBg}; color:${isHead ? '#ffffff' : avatarColor};">
+                                                        ${initials}
+                                                    </span>
+                                                    <div style="min-width:0;">
+                                                        <div style="font-weight:700; color:#0f172a; font-size:0.86rem; line-height:1.25;">${mNameEsc}</div>
+                                                        ${isHead ? `<span style="display:inline-block; margin-top:2px; font-size:0.65rem; font-weight:800; color:${accentColor}; text-transform:uppercase; letter-spacing:0.04em;">★ Branch Head</span>` : ''}
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                                                    <div style="min-width:0;">
                                                         <div style="font-weight:700; color:${headerColor}; font-size:0.8rem; line-height:1.25;">${escapeHtml(mRoleFull)}</div>
-                                                        <span style="display:inline-block; margin-top:2px; background:${badgeBg}; color:${badgeColor}; border:1px solid ${badgeBorder}; padding:1px 6px; border-radius:4px; font-weight:800; font-size:0.68rem;">${escapeHtml(mRoleCode)}</span>
+                                                        <span style="display:inline-block; margin-top:3px; background:${badgeBg}; color:${badgeColor}; border:1px solid ${badgeBorder}; padding:1px 7px; border-radius:5px; font-weight:800; font-size:0.68rem;">${escapeHtml(mRoleCode)}</span>
                                                     </div>
                                                     <button type="button"
-                                                        onclick="openMemberRoleModal('${mBranchEsc.replace(/'/g, "\\'")}', '${mNameEsc.replace(/'/g, "\\'")}', '${mRoleEsc}', '${mRow}')"
-                                                        title="Change / Correct Role"
-                                                        style="background:#f1f5f9; border:1px solid #cbd5e1; border-radius:5px; padding:3px 7px; font-size:0.7rem; font-weight:700; color:#475569; cursor:pointer; white-space:nowrap;">
+                                                        class="bm-edit-role-btn"
+                                                        onclick="openMemberRoleModal('${mBranchJs}', '${mNameJs}', '${mRoleJs}', '${mRowJs}')"
+                                                        title="Change / Correct Role">
                                                         ✏️ Role
                                                     </button>
                                                 </div>
                                             </td>
-                                            <td style="padding:9px 12px;">
+                                            <td>
                                                 <div style="display:flex; align-items:center; gap:6px;">
+                                                    ${isLockedHead ? '<span title="Fixed for Branch Heads" style="font-size:0.85rem; opacity:0.75;">🔒</span>' : ''}
                                                     <select id="${selectId}"
-                                                        ${(isHead && !headNeedsFix) ? 'disabled title="Branch Heads only have Team Coordination"' : ''}
-                                                        onchange="onMemberRespSelectChange(${idx}, '${escapeHtml(curResp).replace(/'/g, "\\'")}')"
-                                                        style="flex:1; min-width:190px; padding:6px 8px; border:1.5px solid ${selBorder}; border-radius:6px; font-size:0.79rem; font-weight:600; color:#1e293b; background:${(isHead && !headNeedsFix) ? '#f1f5f9' : '#fff'}; cursor:${(isHead && !headNeedsFix) ? 'not-allowed' : 'pointer'};">
+                                                        class="bm-resp-select"
+                                                        ${isLockedHead ? 'disabled title="Branch Heads only have Team Coordination"' : ''}
+                                                        onchange="onMemberRespSelectChange(${idx}, '${escJsAttr(curResp)}')"
+                                                        style="border:1.5px solid ${selBorder}; background:${isLockedHead ? '#f8fafc' : '#ffffff'}; cursor:${isLockedHead ? 'not-allowed' : 'pointer'}; color:${isLockedHead ? '#475569' : '#0f172a'};">
                                                         ${optionsHtml}
                                                     </select>
                                                     <button type="button" id="${btnId}"
-                                                        onclick="submitChangeMemberResponsibility(${idx}, '${mBranchEsc.replace(/'/g, "\\'")}', '${mNameEsc.replace(/'/g, "\\'")}', '${mRow}')"
-                                                        style="display:${headNeedsFix ? 'inline-flex' : 'none'}; align-items:center; gap:4px; padding:6px 10px; background:#4f46e5; color:#fff; border:none; border-radius:6px; font-size:0.74rem; font-weight:700; cursor:pointer; white-space:nowrap;">
+                                                        class="bm-save-btn"
+                                                        onclick="submitChangeMemberResponsibility(${idx}, '${mBranchJs}', '${mNameJs}', '${mRowJs}')"
+                                                        style="display:${headNeedsFix ? 'inline-flex' : 'none'};">
                                                         💾 Save
                                                     </button>
                                                 </div>
-                                                <div id="${statusId}" style="font-size:0.72rem; margin-top:3px; min-height:14px;">
-                                                    ${isMissingResp ? '<span style="color:#b45309; font-weight:700;">⚠️ Responsibility not assigned</span>' : ''}
-                                                </div>
+                                                <div id="${statusId}" class="bm-resp-status">${isMissingResp ? '<span style="display:inline-flex; align-items:center; gap:4px; background:#fef3c7; color:#92400e; padding:2px 8px; border-radius:6px; font-weight:700;">⚠️ Responsibility not assigned</span>' : ''}</div>
                                             </td>
                                         </tr>
                                         `;
@@ -5607,59 +6125,63 @@
                 }
 
                 return `
-                    <div style="background:${sectionBg}; border:2px solid ${sectionBorder}; border-radius:14px; padding:14px 16px; margin-bottom:16px;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:6px;">
-                            <div style="font-weight:800; color:${headerColor}; font-size:0.98rem; display:flex; align-items:center; gap:7px;">
-                                <span>${groupIcon}</span>
-                                <span>${groupTitle}</span>
-                                <span style="background:${badgeBg}; color:${badgeColor}; border:1px solid ${badgeBorder}; padding:2px 9px; border-radius:12px; font-size:0.74rem;">${groupMembers.length} Submitted</span>
+                    <div class="bm-team-card" style="border-top:4px solid ${accentColor};">
+                        <div class="bm-team-hdr" style="background:${headerGrad};">
+                            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                                <span style="width:34px; height:34px; border-radius:10px; background:${badgeBg}; border:1px solid ${badgeBorder}; display:inline-flex; align-items:center; justify-content:center; font-size:1.1rem;">${groupIcon}</span>
+                                <div>
+                                    <div style="font-weight:800; color:${headerColor}; font-size:0.98rem; line-height:1.2;">${groupTitle}</div>
+                                    <div style="font-size:0.72rem; color:#64748b; font-weight:600; margin-top:1px;">${groupSubCode}</div>
+                                </div>
+                                <span style="background:${badgeBg}; color:${badgeColor}; border:1px solid ${badgeBorder}; padding:3px 10px; border-radius:20px; font-size:0.73rem; font-weight:800;">${groupMembers.length} Submitted</span>
                             </div>
-                            <span style="font-size:0.73rem; color:#64748b;">Heads: <b>Team Coordination</b> &nbsp;|&nbsp; Members: <b>3 Categories</b></span>
+                            <span style="font-size:0.72rem; color:#475569; background:#ffffff; border:1px solid #e2e8f0; padding:4px 10px; border-radius:20px; font-weight:600;">
+                                🎯 Head: <b>Team Coordination</b> &nbsp;•&nbsp; 📋 Members: <b>3 Categories</b>
+                            </span>
                         </div>
-                        ${cardsHtml}
-                        ${catCoverageHtml}
-                        ${tableHtml}
+                        <div class="bm-team-body">
+                            ${cardsHtml}
+                            ${catCoverageHtml}
+                            ${tableHtml}
+                        </div>
                     </div>
                 `;
             }
 
-            // Split & Sort Brothers vs Sisters
-            const brothersMembers = members
-                .filter(m => {
-                    const r = (m.role || '').toUpperCase();
-                    return r.includes('BBBH') || r.includes('BBBM') || (!r.includes('BSBH') && !r.includes('BSBM'));
-                })
-                .sort((a, b) => {
-                    const aHead = (a.role || '').toUpperCase().includes('BBBH') ? 0 : 1;
-                    const bHead = (b.role || '').toUpperCase().includes('BBBH') ? 0 : 1;
-                    if (aHead !== bHead) return aHead - bHead;
-                    return (a.name || '').localeCompare(b.name || '');
-                });
-
-            const sistersMembers = members
-                .filter(m => {
-                    const r = (m.role || '').toUpperCase();
-                    return r.includes('BSBH') || r.includes('BSBM');
-                })
-                .sort((a, b) => {
-                    const aHead = (a.role || '').toUpperCase().includes('BSBH') ? 0 : 1;
-                    const bHead = (b.role || '').toUpperCase().includes('BSBH') ? 0 : 1;
-                    if (aHead !== bHead) return aHead - bHead;
-                    return (a.name || '').localeCompare(b.name || '');
-                });
-
             modalHtml += renderBranchGroupSection(
-                'Brothers Team (BBBH & BBBM)',
+                'Brothers Team',
+                'Roles: BBBH (Head) & BBBM (Member)',
                 '👨',
-                { sectionBg: '#f0f7ff', sectionBorder: '#bfdbfe', headerBg: '#dbeafe', headerColor: '#1e40af', badgeBg: '#eff6ff', badgeColor: '#1d4ed8', badgeBorder: '#93c5fd' },
+                {
+                    accentColor: '#2563eb',
+                    headerGrad: 'linear-gradient(90deg, #eff6ff 0%, #ffffff 78%)',
+                    headerColor: '#1e40af',
+                    badgeBg: '#eff6ff',
+                    badgeColor: '#1d4ed8',
+                    badgeBorder: '#bfdbfe',
+                    avatarBg: '#dbeafe',
+                    avatarColor: '#1e40af',
+                    headAvatarBg: 'linear-gradient(135deg, #1d4ed8, #4f46e5)'
+                },
                 roleCategories.filter(c => c.key.startsWith('BB')),
                 brothersMembers
             );
 
             modalHtml += renderBranchGroupSection(
-                'Sisters Team (BSBH & BSBM)',
+                'Sisters Team',
+                'Roles: BSBH (Head) & BSBM (Member)',
                 '👩',
-                { sectionBg: '#fdf2f8', sectionBorder: '#fbcfe8', headerBg: '#fce7f3', headerColor: '#9d174d', badgeBg: '#fdf2f8', badgeColor: '#be185d', badgeBorder: '#f9a8d4' },
+                {
+                    accentColor: '#db2777',
+                    headerGrad: 'linear-gradient(90deg, #fdf2f8 0%, #ffffff 78%)',
+                    headerColor: '#9d174d',
+                    badgeBg: '#fdf2f8',
+                    badgeColor: '#be185d',
+                    badgeBorder: '#fbcfe8',
+                    avatarBg: '#fce7f3',
+                    avatarColor: '#9d174d',
+                    headAvatarBg: 'linear-gradient(135deg, #be185d, #9d174d)'
+                },
                 roleCategories.filter(c => c.key.startsWith('BS')),
                 sistersMembers
             );
@@ -5667,21 +6189,40 @@
             // District Information Status Section
             const distFilled = (branchData && branchData.districtCount && branchData.districtCount > 0);
             const breakdown = (branchData && branchData.breakdown) || '';
+            let distBodyHtml = '';
+            if (distFilled && breakdown) {
+                const segs = breakdown.split('|').map(s => s.trim()).filter(Boolean);
+                distBodyHtml = `
+                    <div style="margin-top:10px; display:flex; flex-direction:column; gap:6px;">
+                        <div style="font-size:0.72rem; font-weight:800; color:#0f766e; text-transform:uppercase; letter-spacing:0.04em;">Covered Districts</div>
+                        ${segs.map(seg => {
+                            const cIdx = seg.indexOf(':');
+                            if (cIdx !== -1) {
+                                const stLabel = escapeHtml(seg.slice(0, cIdx).trim());
+                                const dList = escapeHtml(seg.slice(cIdx + 1).trim());
+                                return `<div style="background:#f0fdfa; border:1px solid #ccfbf1; border-radius:8px; padding:8px 12px; font-size:0.8rem; color:#334155; line-height:1.45;"><b style="color:#0f766e;">${stLabel}:</b> ${dList}</div>`;
+                            }
+                            return `<div style="background:#f0fdfa; border:1px solid #ccfbf1; border-radius:8px; padding:8px 12px; font-size:0.8rem; color:#334155; line-height:1.45;">${escapeHtml(seg)}</div>`;
+                        }).join('')}
+                    </div>
+                `;
+            } else {
+                distBodyHtml = `<div style="font-size:0.8rem; color:#94a3b8; font-style:italic; margin-top:8px;">District Information form has not been submitted for this branch.</div>`;
+            }
+
             modalHtml += `
-                <div style="margin-top:16px; background:#f8fafc; border:1.5px solid #e2e8f0; border-radius:12px; padding:14px 16px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                        <div style="font-weight:800; color:#334155; font-size:0.88rem; display:flex; align-items:center; gap:6px;">
-                            <span>🗺️</span> <span>District Information</span>
+                <div class="bm-district-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                        <div style="display:flex; align-items:center; gap:9px;">
+                            <span style="width:32px; height:32px; border-radius:9px; background:#f0fdfa; border:1px solid #99f6e4; display:inline-flex; align-items:center; justify-content:center; font-size:1.05rem;">🗺️</span>
+                            <span style="font-weight:800; color:#0f172a; font-size:0.92rem;">District Information</span>
                         </div>
-                        ${distFilled 
-                            ? '<span style="background:#dcfce7; color:#15803d; border:1px solid #86efac; font-size:0.75rem; font-weight:800; padding:2px 10px; border-radius:12px;">✓ Form Submitted</span>' 
-                            : '<span style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; font-size:0.75rem; font-weight:800; padding:2px 10px; border-radius:12px;">✗ Not Filled</span>'
+                        ${distFilled
+                            ? '<span style="background:#dcfce7; color:#15803d; border:1px solid #86efac; font-size:0.73rem; font-weight:800; padding:3px 11px; border-radius:20px;">✓ Form Submitted</span>'
+                            : '<span style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; font-size:0.73rem; font-weight:800; padding:3px 11px; border-radius:20px;">✗ Not Filled</span>'
                         }
                     </div>
-                    ${distFilled && breakdown 
-                        ? `<div style="font-size:0.8rem; color:#475569; background:#fff; padding:8px 12px; border-radius:6px; border:1px solid #e2e8f0; margin-top:6px;"><b>Covered Districts:</b> ${breakdown}</div>` 
-                        : `<div style="font-size:0.8rem; color:#94a3b8; font-style:italic;">District Information form has not been submitted for this branch.</div>`
-                    }
+                    ${distBodyHtml}
                 </div>
             `;
 
