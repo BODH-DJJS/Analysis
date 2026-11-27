@@ -95,6 +95,7 @@ function getAllBranchTrackerData() {
         let roleCol = -1;
         let nameCol = -1;
         let contactCol = -1;
+        let respCol = -1;
 
         for (let r = 0; r < Math.min(5, pData.length); r++) {
           const rowHeaders = pData[r].map(h => String(h || '').trim().toLowerCase());
@@ -103,12 +104,14 @@ function getAllBranchTrackerData() {
           const rIdx = rowHeaders.findIndex(h => h.includes('role'));
           const nIdx = rowHeaders.findIndex(h => h === 'full name' || h === 'name');
           const cIdx = rowHeaders.findIndex(h => h.includes('contact') || h.includes('phone') || h.includes('mobile'));
+          const respIdx = rowHeaders.findIndex(h => h.includes('current branch responsibilities') || h.includes('branch responsibilities') || h === 'responsibilities');
           if (bIdx !== -1 && rIdx !== -1) {
             headerRowIdx = r;
             branchCol = bIdx;
             roleCol = rIdx;
             if (nIdx !== -1) nameCol = nIdx;
             if (cIdx !== -1) contactCol = cIdx;
+            if (respIdx !== -1) respCol = respIdx;
             break;
           }
         }
@@ -117,6 +120,7 @@ function getAllBranchTrackerData() {
         if (roleCol === -1) roleCol = 12;
         if (nameCol === -1) nameCol = 1;
         if (contactCol === -1) contactCol = 2;
+        if (respCol === -1) respCol = 19; // Column T (0-based index 19)
 
         for (let i = headerRowIdx + 1; i < pData.length; i++) {
           const bName = String(pData[i][branchCol] || '').trim();
@@ -158,11 +162,13 @@ function getAllBranchTrackerData() {
 
           const personName = String(pData[i][nameCol] || '').trim();
           const personContact = String(pData[i][contactCol] || '').trim();
+          const personResp = String(pData[i][respCol] || '').trim();
           if (personName || standardRole) {
             branchMap[key].members.push({
               name: personName || 'N/A',
               role: standardRole || directRole || 'Member',
               contact: personContact || '',
+              responsibility: personResp || '',
               row: i + 1
             });
           }
@@ -346,6 +352,185 @@ function updateMemberRoleInSheet(branchName, memberName, newRole, targetRow) {
   }
 }
 
+/**
+ * Updates a member's Current Branch Responsibilities (Column T) in the POC Team Leaders sheet,
+ * records audit columns (Updated By Email, Updated Timestamp, Previous Value) on the row,
+ * and appends a history entry to the "Responsibility Change Log" tab.
+ */
+function updateMemberResponsibilityInSheet(branchName, memberName, newResp, editorEmail, targetRow) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    let sheet = ss.getSheetByName(RESPONSES_SHEET_NAME);
+    if (!sheet) {
+      const allSheets = ss.getSheets();
+      for (let s of allSheets) {
+        const sName = s.getName().toLowerCase();
+        if (sName.includes('poc') || sName.includes('leader') || sName.includes('volunteer')) {
+          sheet = s;
+          break;
+        }
+      }
+    }
+
+    if (!sheet) {
+      return { status: 'error', message: 'POC Team Leaders sheet not found' };
+    }
+
+    const data = sheet.getDataRange().getValues();
+    if (data.length <= 1) {
+      return { status: 'error', message: 'No records in sheet' };
+    }
+
+    let headerRowIdx = 0;
+    let branchCol = -1;
+    let roleCol = -1;
+    let nameCol = -1;
+    let respCol = -1;
+
+    for (let r = 0; r < Math.min(5, data.length); r++) {
+      const rowHeaders = data[r].map(h => String(h || '').trim().toLowerCase());
+      let bIdx = rowHeaders.findIndex(h => h === 'branch name' || h === 'branch');
+      if (bIdx === -1) bIdx = rowHeaders.findIndex(h => h.includes('branch') && !h.includes('ar'));
+      const rIdx = rowHeaders.findIndex(h => h.includes('role'));
+      const nIdx = rowHeaders.findIndex(h => h === 'full name' || h === 'name');
+      const respIdx = rowHeaders.findIndex(h => h.includes('current branch responsibilities') || h.includes('branch responsibilities') || h === 'responsibilities');
+      if (bIdx !== -1 && rIdx !== -1) {
+        headerRowIdx = r;
+        branchCol = bIdx;
+        roleCol = rIdx;
+        if (nIdx !== -1) nameCol = nIdx;
+        if (respIdx !== -1) respCol = respIdx;
+        break;
+      }
+    }
+
+    if (branchCol === -1) branchCol = 8;
+    if (roleCol === -1) roleCol = 12;
+    if (nameCol === -1) nameCol = 1;
+    if (respCol === -1) respCol = 19; // Column T
+
+    let targetSheetRow = -1;
+    const tRow = parseInt(targetRow, 10);
+
+    if (!isNaN(tRow) && tRow > headerRowIdx + 1 && tRow <= data.length) {
+      const rIdx = tRow - 1;
+      const rBranchNorm = String(data[rIdx][branchCol] || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+      const bNorm = String(branchName || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+      const rNameNorm = String(data[rIdx][nameCol] || '').trim().toLowerCase().replace(/\s+/g, '');
+      const mNameNorm = String(memberName || '').trim().toLowerCase().replace(/\s+/g, '');
+
+      if ((!bNorm || rBranchNorm === bNorm) && (!mNameNorm || rNameNorm === mNameNorm)) {
+        targetSheetRow = tRow;
+      }
+    }
+
+    if (targetSheetRow === -1 && branchName && memberName) {
+      const bNorm = branchName.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const mNorm = memberName.toLowerCase().replace(/\s+/g, '');
+
+      for (let i = headerRowIdx + 1; i < data.length; i++) {
+        const rowBranchNorm = String(data[i][branchCol] || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+        const rowNameNorm = String(data[i][nameCol] || '').trim().toLowerCase().replace(/\s+/g, '');
+        if (rowBranchNorm === bNorm && rowNameNorm === mNorm) {
+          targetSheetRow = i + 1;
+          break;
+        }
+      }
+    }
+
+    if (targetSheetRow === -1) {
+      return { status: 'error', message: 'Member record not found in sheet for branch: ' + branchName + ', member: ' + memberName };
+    }
+
+    const respCell = sheet.getRange(targetSheetRow, respCol + 1);
+    const oldResp = String(respCell.getValue() || '').trim();
+    const roleVal = String(data[targetSheetRow - 1][roleCol] || '').trim();
+    const timestamp = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+    const cleanEmail = String(editorEmail || '').trim() || 'Unknown';
+
+    // 1. Update Column T (Current Branch Responsibilities)
+    respCell.setValue(newResp);
+
+    // 2. Ensure Audit Columns exist on main sheet (after Column W -> Columns X, Y, Z)
+    const headerRowNum = headerRowIdx + 1;
+    const headersRow = data[headerRowIdx].map(h => String(h || '').trim().toLowerCase());
+    let emailAuditCol = headersRow.findIndex(h => h === 'resp updated by (email)' || h === 'responsibility updated by');
+    let timeAuditCol = headersRow.findIndex(h => h === 'resp updated timestamp' || h === 'responsibility updated at');
+    let prevAuditCol = headersRow.findIndex(h => h === 'previous branch responsibility' || h === 'previous responsibility');
+
+    let nextCol = Math.max(24, headersRow.length + 1);
+    if (emailAuditCol === -1) {
+      emailAuditCol = nextCol - 1;
+      sheet.getRange(headerRowNum, nextCol).setValue('Resp Updated By (Email)').setFontWeight('bold').setBackground('#1a237e').setFontColor('#ffffff');
+      nextCol++;
+    }
+    if (timeAuditCol === -1) {
+      timeAuditCol = nextCol - 1;
+      sheet.getRange(headerRowNum, nextCol).setValue('Resp Updated Timestamp').setFontWeight('bold').setBackground('#1a237e').setFontColor('#ffffff');
+      nextCol++;
+    }
+    if (prevAuditCol === -1) {
+      prevAuditCol = nextCol - 1;
+      sheet.getRange(headerRowNum, nextCol).setValue('Previous Branch Responsibility').setFontWeight('bold').setBackground('#1a237e').setFontColor('#ffffff');
+    }
+
+    sheet.getRange(targetSheetRow, emailAuditCol + 1).setValue(cleanEmail);
+    sheet.getRange(targetSheetRow, timeAuditCol + 1).setValue(timestamp);
+    sheet.getRange(targetSheetRow, prevAuditCol + 1).setValue(oldResp || '(Empty)');
+
+    // 3. Also append full audit record to dedicated 'Responsibility Change Log' tab
+    try {
+      const logSheetName = 'Responsibility Change Log';
+      let logSheet = ss.getSheetByName(logSheetName);
+      if (!logSheet) {
+        logSheet = ss.insertSheet(logSheetName);
+        const logHeaders = [
+          'Updated Timestamp',
+          'Branch Name',
+          'Member Name',
+          'Role',
+          'Previous Responsibility',
+          'New Responsibility',
+          'Changed By (Email)',
+          'Sheet Row'
+        ];
+        logSheet.getRange(1, 1, 1, logHeaders.length).setValues([logHeaders]);
+        const hRange = logSheet.getRange(1, 1, 1, logHeaders.length);
+        hRange.setFontWeight('bold');
+        hRange.setBackground('#0f172a');
+        hRange.setFontColor('#ffffff');
+        logSheet.setFrozenRows(1);
+      }
+      logSheet.appendRow([
+        timestamp,
+        branchName,
+        memberName,
+        roleVal,
+        oldResp || '(Empty)',
+        newResp,
+        cleanEmail,
+        targetSheetRow
+      ]);
+    } catch (logErr) {
+      console.warn('Warning writing to Responsibility Change Log tab:', logErr);
+    }
+
+    return {
+      status: 'success',
+      row: targetSheetRow,
+      branch: branchName,
+      name: memberName,
+      oldResponsibility: oldResp,
+      newResponsibility: newResp,
+      updatedBy: cleanEmail,
+      updatedAt: timestamp
+    };
+  } catch (err) {
+    console.error('Error updating member responsibility:', err);
+    return { status: 'error', message: err.message };
+  }
+}
+
 function getBranchRolesCount(branchName) {
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
   const counts = { BBBH: 0, BBBM: 0, BSBH: 0, BSBM: 0 };
@@ -375,6 +560,7 @@ function getBranchRolesCount(branchName) {
       let roleCol = -1;
       let nameCol = -1;
       let contactCol = -1;
+      let respCol = -1;
 
       for (let r = 0; r < Math.min(5, data.length); r++) {
         const rowHeaders = data[r].map(h => String(h || '').trim().toLowerCase());
@@ -383,12 +569,14 @@ function getBranchRolesCount(branchName) {
         const rIdx = rowHeaders.findIndex(h => h.includes('role'));
         const nIdx = rowHeaders.findIndex(h => h === 'full name' || h === 'name');
         const cIdx = rowHeaders.findIndex(h => h.includes('contact') || h.includes('phone') || h.includes('mobile'));
+        const respIdx = rowHeaders.findIndex(h => h.includes('current branch responsibilities') || h.includes('branch responsibilities') || h === 'responsibilities');
         if (bIdx !== -1 && rIdx !== -1) {
           headerRowIdx = r;
           branchCol = bIdx;
           roleCol = rIdx;
           if (nIdx !== -1) nameCol = nIdx;
           if (cIdx !== -1) contactCol = cIdx;
+          if (respIdx !== -1) respCol = respIdx;
           break;
         }
       }
@@ -397,6 +585,7 @@ function getBranchRolesCount(branchName) {
       if (roleCol === -1) roleCol = 12;
       if (nameCol === -1) nameCol = 1;
       if (contactCol === -1) contactCol = 2;
+      if (respCol === -1) respCol = 19; // Column T
 
       debugInfo.headerRowIdx = headerRowIdx;
       debugInfo.branchCol = branchCol;
@@ -438,11 +627,13 @@ function getBranchRolesCount(branchName) {
 
           const pName = String(data[i][nameCol] || '').trim();
           const pContact = String(data[i][contactCol] || '').trim();
+          const pResp = String(data[i][respCol] || '').trim();
           if (pName || standardRole) {
             members.push({
               name: pName || 'N/A',
               role: standardRole || directRole || 'Member',
               contact: pContact || '',
+              responsibility: pResp || '',
               row: i + 1
             });
           }
@@ -532,6 +723,24 @@ function doGet(e) {
         .createTextOutput(JSON.stringify(resultObj))
         .setMimeType(ContentService.MimeType.JSON);
     }
+
+    if (e && e.parameter && e.parameter.action === 'updateMemberResponsibility') {
+      const branchName = (e.parameter.branch || '').trim();
+      const memberName = (e.parameter.name || '').trim();
+      const newResp = (e.parameter.responsibility || '').trim();
+      const editorEmail = (e.parameter.editorEmail || '').trim();
+      const targetRow = (e.parameter.row || '').trim();
+      const callback = (e.parameter.callback || '').trim();
+      const resultObj = updateMemberResponsibilityInSheet(branchName, memberName, newResp, editorEmail, targetRow);
+      if (callback) {
+        return ContentService
+          .createTextOutput(callback + '(' + JSON.stringify(resultObj) + ')')
+          .setMimeType(ContentService.MimeType.JAVASCRIPT);
+      }
+      return ContentService
+        .createTextOutput(JSON.stringify(resultObj))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
     // ==========================================
 
     const data = getAnalyticsData();
@@ -597,6 +806,19 @@ function doPost(e) {
       const newRole = (formData.role || '').trim();
       const targetRow = (formData.row || '').toString().trim();
       const resultObj = updateMemberRoleInSheet(branchName, memberName, newRole, targetRow);
+      return ContentService
+        .createTextOutput(JSON.stringify(resultObj))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // Support updateMemberResponsibility via POST
+    if (formData && formData.action === 'updateMemberResponsibility') {
+      const branchName = (formData.branch || '').trim();
+      const memberName = (formData.name || '').trim();
+      const newResp = (formData.responsibility || '').trim();
+      const editorEmail = (formData.editorEmail || '').trim();
+      const targetRow = (formData.row || '').toString().trim();
+      const resultObj = updateMemberResponsibilityInSheet(branchName, memberName, newResp, editorEmail, targetRow);
       return ContentService
         .createTextOutput(JSON.stringify(resultObj))
         .setMimeType(ContentService.MimeType.JSON);
