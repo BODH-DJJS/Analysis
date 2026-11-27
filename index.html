@@ -3756,6 +3756,12 @@
                     const o = document.createElement('option'); o.value = b; o.textContent = b; sel.appendChild(o);
                 });
             }
+            const btnStatus = document.getElementById('btnViewBranchStatus');
+            if (btnStatus) btnStatus.style.display = 'none';
+            const loader = document.getElementById('branchFetchLoader');
+            if (loader) loader.style.display = 'none';
+            lastCheckedBranchName = '';
+            lastCheckedBranchCounts = null;
         }
 
         function rUpdateProg() {
@@ -3973,7 +3979,6 @@
                     if (btnStatus) {
                         btnStatus.style.display = 'inline-flex';
                     }
-                    displayBranchQuotaModal(branchName, counts);
                 }, 400);
 
             } catch (err) {
@@ -3989,7 +3994,6 @@
                     if (btnStatus) {
                         btnStatus.style.display = 'inline-flex';
                     }
-                    displayBranchQuotaModal(branchName, counts);
                 }, 500);
             }
         }
@@ -4152,6 +4156,12 @@
             document.getElementById('regSuccess').classList.remove('show');
             document.getElementById('regForm').reset();
             document.getElementById('hoSewaGroupWrapper').style.display = 'none';
+            const btnStatus = document.getElementById('btnViewBranchStatus');
+            if (btnStatus) btnStatus.style.display = 'none';
+            const loader = document.getElementById('branchFetchLoader');
+            if (loader) loader.style.display = 'none';
+            lastCheckedBranchName = '';
+            lastCheckedBranchCounts = null;
 
             handleRoleChange();
             rShowSec(1);
