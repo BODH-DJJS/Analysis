@@ -1429,46 +1429,46 @@
         #branchMembersModal .bm-hero {
             background: #ffffff;
             border: 1px solid #e2e8f0;
-            border-radius: 16px;
-            padding: 14px 18px;
-            margin-bottom: 18px;
+            border-radius: 14px;
+            padding: 10px 15px;
+            margin-bottom: 12px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 14px;
-            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+            gap: 10px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
         }
         #branchMembersModal .bm-hero-left {
             display: flex;
             align-items: center;
-            gap: 12px;
-            min-width: 240px;
+            gap: 10px;
+            min-width: 250px;
             flex: 1;
         }
         #branchMembersModal .bm-hero-icon {
-            width: 42px;
-            height: 42px;
-            border-radius: 12px;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.3rem;
+            font-size: 1.15rem;
             flex-shrink: 0;
         }
         #branchMembersModal .bm-hero-stats {
             display: flex;
             align-items: center;
             flex-wrap: wrap;
-            gap: 8px;
+            gap: 6px;
         }
         #branchMembersModal .bm-stat-chip {
             display: inline-flex;
             align-items: center;
-            gap: 5px;
-            padding: 5px 11px;
+            gap: 4px;
+            padding: 4px 10px;
             border-radius: 20px;
-            font-size: 0.75rem;
+            font-size: 0.73rem;
             font-weight: 700;
             background: #f8fafc;
             border: 1px solid #e2e8f0;
@@ -1478,45 +1478,45 @@
         #branchMembersModal .bm-team-card {
             background: #ffffff;
             border: 1px solid #e2e8f0;
-            border-radius: 16px;
+            border-radius: 14px;
             overflow: hidden;
-            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
-            margin-bottom: 18px;
+            box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+            margin-bottom: 14px;
         }
         #branchMembersModal .bm-team-hdr {
-            padding: 14px 18px;
+            padding: 10px 16px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
-            gap: 10px;
+            gap: 8px;
             border-bottom: 1px solid #f1f5f9;
         }
         #branchMembersModal .bm-team-body {
-            padding: 16px 18px;
+            padding: 12px 16px 14px 16px;
         }
         #branchMembersModal .bm-quota-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 12px;
-            margin-bottom: 14px;
+            gap: 8px;
+            margin-bottom: 9px;
         }
         #branchMembersModal .bm-quota-card {
             background: #f8fafc;
             border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 11px 14px;
+            border-radius: 10px;
+            padding: 7px 11px;
             transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
         #branchMembersModal .bm-quota-card:hover {
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
         }
         #branchMembersModal .bm-progress-track {
-            height: 5px;
+            height: 3.5px;
             background: #e2e8f0;
             border-radius: 99px;
             overflow: hidden;
-            margin-top: 9px;
+            margin-top: 6px;
         }
         #branchMembersModal .bm-progress-fill {
             height: 100%;
@@ -1524,28 +1524,24 @@
             transition: width 0.35s ease;
         }
         #branchMembersModal .bm-cov-box {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 12px 14px;
-            margin-bottom: 14px;
+            margin-bottom: 10px;
         }
         #branchMembersModal .bm-cov-grid {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 8px;
+            gap: 7px;
         }
         #branchMembersModal .bm-cov-item {
-            border-radius: 10px;
-            padding: 9px 11px;
+            border-radius: 9px;
+            padding: 6px 10px;
             display: flex;
-            flex-direction: column;
-            gap: 4px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
         }
         #branchMembersModal .bm-cov-item.is-ok {
-            background: #ffffff;
+            background: #f0fdf4;
             border: 1px solid #bbf7d0;
-            border-left: 3.5px solid #10b981;
         }
         #branchMembersModal .bm-cov-item.is-miss {
             background: #fef2f2;
@@ -1642,9 +1638,44 @@
             border-color: #93c5fd;
             color: #1d4ed8;
         }
+        #branchMembersModal .bm-edit-resp-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            background: #eef2ff;
+            border: 1px solid #c7d2fe;
+            color: #4338ca;
+            font-size: 0.76rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.15s ease;
+        }
+        #branchMembersModal .bm-edit-resp-btn:hover {
+            background: #e0e7ff;
+            border-color: #818cf8;
+        }
+        #branchMembersModal .bm-lock-badge {
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            color: #64748b;
+            font-size: 0.76rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
         #branchMembersModal .bm-resp-select {
             flex: 1;
-            min-width: 210px;
+            min-width: 0;
+            width: 0;
+            max-width: 100%;
+            text-overflow: ellipsis;
             padding: 7px 10px;
             border-radius: 8px;
             font-size: 0.8rem;
@@ -1702,8 +1733,8 @@
             #branchMembersModal .bm-footer { padding: 11px 14px; }
             #branchMembersModal .bm-footer-hint { display: none; }
             #branchMembersModal .bm-footer-close { width: 100%; }
-            #branchMembersModal .bm-hero { padding: 12px 14px; }
-            #branchMembersModal .bm-hero-left { min-width: 0; width: 100%; }
+            #branchMembersModal .bm-hero { padding: 11px 13px; flex-direction: column; align-items: flex-start; gap: 9px; }
+            #branchMembersModal .bm-hero-left { min-width: 0; width: 100%; flex: none; }
             #branchMembersModal .bm-team-hdr { padding: 12px 14px; }
             #branchMembersModal .bm-team-body { padding: 12px 10px; }
             #branchMembersModal .bm-quota-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
@@ -5869,13 +5900,11 @@
                             ${isComplete ? '🎉' : '⚠️'}
                         </div>
                         <div>
-                            <div style="font-weight:800; color:${isComplete ? '#065f46' : '#92400e'}; font-size:0.98rem; line-height:1.25;">
-                                ${isComplete ? 'All POC Roles Completed!' : `${totalLeft} Leader${totalLeft > 1 ? 's' : ''} Still Left To Fill`}
+                            <div style="font-weight:800; color:${isComplete ? '#065f46' : '#92400e'}; font-size:0.93rem; line-height:1.2;">
+                                ${isComplete ? 'All POC Roles Completed!' : `${totalLeft} Leader${totalLeft > 1 ? 's' : ''} Left To Fill`}
                             </div>
-                            <div style="font-size:0.78rem; color:${isComplete ? '#047857' : '#b45309'}; margin-top:2px;">
-                                ${isComplete
-                                    ? 'All 8 required team leaders (2 Heads + 6 Members) have submitted.'
-                                    : 'Please identify and follow up with branch volunteers for pending roles below.'}
+                            <div style="font-size:0.75rem; color:${isComplete ? '#047857' : '#b45309'}; margin-top:2px;">
+                                ${isComplete ? 'All 8 team leaders (2 Heads + 6 Members) submitted.' : 'Follow up with branch for pending roles.'}
                             </div>
                         </div>
                     </div>
@@ -5883,7 +5912,7 @@
                         <span class="bm-stat-chip">👥 <b>${members.length}</b> Total</span>
                         <span class="bm-stat-chip" style="background:#eff6ff; border-color:#bfdbfe; color:#1e40af;">👨 <b>${brothersMembers.length}</b> Brothers</span>
                         <span class="bm-stat-chip" style="background:#fdf2f8; border-color:#fbcfe8; color:#9d174d;">👩 <b>${sistersMembers.length}</b> Sisters</span>
-                        <span style="background:${isComplete ? '#10b981' : '#f59e0b'}; color:#fff; font-weight:800; font-size:0.74rem; padding:5px 12px; border-radius:20px; letter-spacing:0.02em; box-shadow:0 2px 6px ${isComplete ? 'rgba(16,185,129,0.28)' : 'rgba(245,158,11,0.28)'}; white-space:nowrap;">
+                        <span style="background:${isComplete ? '#10b981' : '#f59e0b'}; color:#fff; font-weight:800; font-size:0.72rem; padding:4px 11px; border-radius:20px; white-space:nowrap;">
                             ${isComplete ? '✓ COMPLETED' : `⚠️ ${totalLeft} LEFT`}
                         </span>
                     </div>
@@ -5905,14 +5934,14 @@
 
             let globalRowCounter = 0;
 
-            function renderBranchGroupSection(groupTitle, groupSubCode, groupIcon, groupTheme, groupCategories, groupMembers) {
+            function renderBranchGroupSection(groupTitle, groupIcon, groupTheme, groupCategories, groupMembers) {
                 const { accentColor, headerGrad, headerColor, badgeBg, badgeColor, badgeBorder, avatarBg, avatarColor, headAvatarBg } = groupTheme;
 
                 // Count how many members in this section belong to each of the 3 Categories
                 const catCounts = [
-                    { key: 'cat1', catTag: 'Category 1', catDesc: 'PR, Speaking & Counselling', norm: memberRespOptions[0].replace(/\s+/g, ' ').trim().toLowerCase(), count: 0 },
-                    { key: 'cat2', catTag: 'Category 2', catDesc: 'Reporting, Media & Other', norm: memberRespOptions[1].replace(/\s+/g, ' ').trim().toLowerCase(), count: 0 },
-                    { key: 'cat3', catTag: 'Category 3', catDesc: 'Photo/Video & Editing', norm: memberRespOptions[2].replace(/\s+/g, ' ').trim().toLowerCase(), count: 0 }
+                    { key: 'cat1', shortLabel: 'Cat 1: PR & Speaking', norm: memberRespOptions[0].replace(/\s+/g, ' ').trim().toLowerCase(), count: 0 },
+                    { key: 'cat2', shortLabel: 'Cat 2: Reporting & Media', norm: memberRespOptions[1].replace(/\s+/g, ' ').trim().toLowerCase(), count: 0 },
+                    { key: 'cat3', shortLabel: 'Cat 3: Photo & Video', norm: memberRespOptions[2].replace(/\s+/g, ' ').trim().toLowerCase(), count: 0 }
                 ];
                 let unassignedCount = 0;
 
@@ -5929,23 +5958,21 @@
                     }
                 });
 
-                const missingCats = catCounts.filter(c => c.count === 0);
-
-                // Role Quota KPI Cards (2 cards side-by-side)
+                // Compact Role Quota Cards (2 cards side-by-side, single-row header + thin bar)
                 let cardsHtml = `<div class="bm-quota-grid">`;
                 groupCategories.forEach(cat => {
                     const pct = Math.min(100, Math.round((cat.current / Math.max(1, cat.target)) * 100));
                     const isOver = cat.current > cat.target;
                     const barColor = (cat.left === 0) ? (isOver ? '#db2777' : '#10b981') : (cat.current > 0 ? '#f59e0b' : '#ef4444');
                     const statusBadge = (cat.left === 0)
-                        ? `<span style="background:${isOver ? '#fce7f3' : '#dcfce7'}; color:${isOver ? '#9d174d' : '#15803d'}; border:1px solid ${isOver ? '#f9a8d4' : '#86efac'}; font-size:0.73rem; font-weight:800; padding:3px 10px; border-radius:20px; white-space:nowrap;">${isOver ? '★' : '✓'} ${cat.current}/${cat.target}</span>`
-                        : `<span style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; font-size:0.73rem; font-weight:800; padding:3px 10px; border-radius:20px; white-space:nowrap;">⚠️ ${cat.left} Left (${cat.current}/${cat.target})</span>`;
+                        ? `<span style="background:${isOver ? '#fce7f3' : '#dcfce7'}; color:${isOver ? '#9d174d' : '#15803d'}; border:1px solid ${isOver ? '#f9a8d4' : '#86efac'}; font-size:0.71rem; font-weight:800; padding:2px 8px; border-radius:20px; white-space:nowrap;">${isOver ? '★' : '✓'} ${cat.current}/${cat.target}</span>`
+                        : `<span style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; font-size:0.71rem; font-weight:800; padding:2px 8px; border-radius:20px; white-space:nowrap;">⚠️ ${cat.left} Left (${cat.current}/${cat.target})</span>`;
                     cardsHtml += `
                         <div class="bm-quota-card">
-                            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-                                <div style="min-width:0;">
-                                    <div style="font-size:0.84rem; font-weight:800; color:#0f172a; line-height:1.25;">${cat.title}</div>
-                                    <span style="display:inline-block; margin-top:4px; background:${badgeBg}; color:${badgeColor}; border:1px solid ${badgeBorder}; padding:1px 7px; border-radius:5px; font-weight:800; font-size:0.68rem; letter-spacing:0.03em;">${groupIcon} ${cat.key}</span>
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+                                <div style="display:flex; align-items:center; gap:6px; min-width:0; flex-wrap:wrap;">
+                                    <span style="font-size:0.79rem; font-weight:800; color:#0f172a; line-height:1.2;">${cat.title}</span>
+                                    <span style="background:${badgeBg}; color:${badgeColor}; border:1px solid ${badgeBorder}; padding:1px 6px; border-radius:4px; font-weight:800; font-size:0.65rem;">${cat.key}</span>
                                 </div>
                                 ${statusBadge}
                             </div>
@@ -5957,42 +5984,29 @@
                 });
                 cardsHtml += `</div>`;
 
-                // Category Coverage Highlighter Strip (Min 1 member in each of the 3 categories)
+                // Compact Single-Row Category Coverage Strip (Min 1 member in each of the 3 categories)
                 let catCoverageHtml = `
-                    <div class="bm-cov-box" style="border-color:${missingCats.length > 0 ? '#fecaca' : '#bbf7d0'};">
-                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:9px;">
-                            <span style="font-size:0.76rem; font-weight:800; color:#334155;">📋 Responsibility Category Coverage <span style="font-weight:600; color:#64748b;">(Min. 1 Member Each)</span></span>
-                            ${missingCats.length === 0
-                                ? `<span style="background:#dcfce7; color:#15803d; border:1px solid #86efac; font-size:0.71rem; font-weight:800; padding:2px 9px; border-radius:20px;">✓ All 3 Covered</span>`
-                                : `<span style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; font-size:0.71rem; font-weight:800; padding:2px 9px; border-radius:20px;">⚠️ ${missingCats.length} Categor${missingCats.length > 1 ? 'ies' : 'y'} Missing</span>`
-                            }
-                        </div>
+                    <div class="bm-cov-box">
                         <div class="bm-cov-grid">
                             ${catCounts.map(c => {
                                 if (c.count >= 1) {
                                     return `
                                         <div class="bm-cov-item is-ok">
-                                            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                                                <span style="font-size:0.71rem; font-weight:800; color:#047857; text-transform:uppercase; letter-spacing:0.03em;">${c.catTag}</span>
-                                                <span style="background:#dcfce7; color:#15803d; padding:1px 7px; border-radius:10px; font-size:0.7rem; font-weight:800;">✓ ${c.count}</span>
-                                            </div>
-                                            <div style="font-size:0.74rem; color:#334155; font-weight:600; line-height:1.25;">${c.catDesc}</div>
+                                            <span style="font-size:0.73rem; font-weight:700; color:#065f46; line-height:1.2;">✓ ${c.shortLabel}</span>
+                                            <span style="background:#dcfce7; color:#15803d; padding:1px 7px; border-radius:10px; font-size:0.7rem; font-weight:800; flex-shrink:0;">${c.count}</span>
                                         </div>
                                     `;
                                 } else {
                                     return `
                                         <div class="bm-cov-item is-miss">
-                                            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                                                <span style="font-size:0.71rem; font-weight:800; color:#b91c1c; text-transform:uppercase; letter-spacing:0.03em;">${c.catTag}</span>
-                                                <span style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; padding:1px 7px; border-radius:10px; font-size:0.7rem; font-weight:800;">0 • Missing</span>
-                                            </div>
-                                            <div style="font-size:0.74rem; color:#991b1b; font-weight:600; line-height:1.25;">${c.catDesc}</div>
+                                            <span style="font-size:0.73rem; font-weight:800; color:#b91c1c; line-height:1.2;">⚠️ ${c.shortLabel}</span>
+                                            <span style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; padding:1px 7px; border-radius:10px; font-size:0.69rem; font-weight:800; flex-shrink:0; white-space:nowrap;">0 Missing</span>
                                         </div>
                                     `;
                                 }
                             }).join('')}
                         </div>
-                        ${unassignedCount > 0 ? `<div style="margin-top:9px; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:6px 10px; font-size:0.73rem; color:#b45309; font-weight:700;">⚠️ ${unassignedCount} member${unassignedCount > 1 ? 's' : ''} below ${unassignedCount > 1 ? 'do' : 'does'} not have a responsibility assigned yet (highlighted in amber).</div>` : ''}
+                        ${unassignedCount > 0 ? `<div style="margin-top:7px; background:#fffbeb; border:1px solid #fde68a; border-radius:7px; padding:5px 10px; font-size:0.72rem; color:#b45309; font-weight:700;">⚠️ ${unassignedCount} member${unassignedCount > 1 ? 's' : ''} unassigned below (marked amber).</div>` : ''}
                     </div>
                 `;
 
@@ -6000,9 +6014,8 @@
                 let tableHtml = '';
                 if (groupMembers.length === 0) {
                     tableHtml = `
-                        <div style="background:#f8fafc; border:1.5px dashed #cbd5e1; border-radius:12px; padding:22px 16px; text-align:center; color:#94a3b8; font-size:0.84rem;">
-                            <div style="font-size:1.3rem; margin-bottom:4px; opacity:0.7;">👥</div>
-                            <div style="font-style:italic;">No members have submitted in this section yet.</div>
+                        <div style="background:#f8fafc; border:1.5px dashed #cbd5e1; border-radius:12px; padding:18px 16px; text-align:center; color:#94a3b8; font-size:0.83rem;">
+                            No members submitted in this section yet.
                         </div>
                     `;
                 } else {
@@ -6011,10 +6024,10 @@
                             <table class="bm-table">
                                 <thead>
                                     <tr>
-                                        <th style="width:44px; text-align:center;">#</th>
-                                        <th style="min-width:175px;">Member Name</th>
-                                        <th style="min-width:215px;">Role</th>
-                                        <th style="min-width:280px;">Current Branch Responsibilities (Col T)</th>
+                                        <th style="width:42px; text-align:center;">#</th>
+                                        <th style="width:24%; min-width:140px;">Member Name</th>
+                                        <th style="width:32%; min-width:190px;">Role</th>
+                                        <th style="width:44%; min-width:250px;">Branch Responsibility (Col T)</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -6098,10 +6111,13 @@
                                             </td>
                                             <td>
                                                 <div style="display:flex; align-items:center; gap:6px;">
-                                                    ${isLockedHead ? '<span title="Fixed for Branch Heads" style="font-size:0.85rem; opacity:0.75;">🔒</span>' : ''}
+                                                    ${isLockedHead
+                                                        ? '<span class="bm-lock-badge" title="Fixed for Branch Heads">🔒</span>'
+                                                        : `<button type="button" class="bm-edit-resp-btn" title="Edit Responsibility" onclick="const s=document.getElementById('${selectId}'); if(s){ s.focus(); try{ if(typeof s.showPicker==='function') s.showPicker(); }catch(_){} }">✏️</button>`
+                                                    }
                                                     <select id="${selectId}"
                                                         class="bm-resp-select"
-                                                        ${isLockedHead ? 'disabled title="Branch Heads only have Team Coordination"' : ''}
+                                                        ${isLockedHead ? 'disabled title="Branch Heads only have Team Coordination"' : 'title="Select responsibility to update"'}
                                                         onchange="onMemberRespSelectChange(${idx}, '${escJsAttr(curResp)}')"
                                                         style="border:1.5px solid ${selBorder}; background:${isLockedHead ? '#f8fafc' : '#ffffff'}; cursor:${isLockedHead ? 'not-allowed' : 'pointer'}; color:${isLockedHead ? '#475569' : '#0f172a'};">
                                                         ${optionsHtml}
@@ -6127,17 +6143,11 @@
                 return `
                     <div class="bm-team-card" style="border-top:4px solid ${accentColor};">
                         <div class="bm-team-hdr" style="background:${headerGrad};">
-                            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                                <span style="width:34px; height:34px; border-radius:10px; background:${badgeBg}; border:1px solid ${badgeBorder}; display:inline-flex; align-items:center; justify-content:center; font-size:1.1rem;">${groupIcon}</span>
-                                <div>
-                                    <div style="font-weight:800; color:${headerColor}; font-size:0.98rem; line-height:1.2;">${groupTitle}</div>
-                                    <div style="font-size:0.72rem; color:#64748b; font-weight:600; margin-top:1px;">${groupSubCode}</div>
-                                </div>
-                                <span style="background:${badgeBg}; color:${badgeColor}; border:1px solid ${badgeBorder}; padding:3px 10px; border-radius:20px; font-size:0.73rem; font-weight:800;">${groupMembers.length} Submitted</span>
+                            <div style="display:flex; align-items:center; gap:9px;">
+                                <span style="width:30px; height:30px; border-radius:8px; background:${badgeBg}; border:1px solid ${badgeBorder}; display:inline-flex; align-items:center; justify-content:center; font-size:1rem;">${groupIcon}</span>
+                                <span style="font-weight:800; color:${headerColor}; font-size:0.96rem;">${groupTitle}</span>
                             </div>
-                            <span style="font-size:0.72rem; color:#475569; background:#ffffff; border:1px solid #e2e8f0; padding:4px 10px; border-radius:20px; font-weight:600;">
-                                🎯 Head: <b>Team Coordination</b> &nbsp;•&nbsp; 📋 Members: <b>3 Categories</b>
-                            </span>
+                            <span style="background:${badgeBg}; color:${badgeColor}; border:1px solid ${badgeBorder}; padding:3px 10px; border-radius:20px; font-size:0.73rem; font-weight:800;">${groupMembers.length} Submitted</span>
                         </div>
                         <div class="bm-team-body">
                             ${cardsHtml}
@@ -6150,7 +6160,6 @@
 
             modalHtml += renderBranchGroupSection(
                 'Brothers Team',
-                'Roles: BBBH (Head) & BBBM (Member)',
                 '👨',
                 {
                     accentColor: '#2563eb',
@@ -6169,7 +6178,6 @@
 
             modalHtml += renderBranchGroupSection(
                 'Sisters Team',
-                'Roles: BSBH (Head) & BSBM (Member)',
                 '👩',
                 {
                     accentColor: '#db2777',
