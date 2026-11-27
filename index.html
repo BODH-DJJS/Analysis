@@ -1504,6 +1504,10 @@
                         <div style="font-size:0.75rem; font-weight:700; color:#b45309; text-transform:uppercase;">POC Pending</div>
                         <div style="font-size:1.6rem; font-weight:800; color:#b45309; margin-top:2px;" id="statPocPending">0</div>
                     </div>
+                    <div onclick="filterByRespMissing()" title="Click to filter branches missing any of the 3 responsibility categories" style="cursor:pointer; background:#fff; border:1.5px solid #fecaca; background:linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%); border-radius:12px; padding:14px; box-shadow:0 2px 8px rgba(185,28,28,0.06); text-align:center;">
+                        <div style="font-size:0.75rem; font-weight:700; color:#b91c1c; text-transform:uppercase;">Resp. Pending (3+3)</div>
+                        <div style="font-size:1.6rem; font-weight:800; color:#b91c1c; margin-top:2px;" id="statRespMissing">0</div>
+                    </div>
                     <div style="background:#fff; border:1.5px solid #ccfbf1; background:linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%); border-radius:12px; padding:14px; box-shadow:0 2px 8px rgba(15,118,110,0.06); text-align:center;">
                         <div style="font-size:0.75rem; font-weight:700; color:#0f766e; text-transform:uppercase;">District Info Done</div>
                         <div style="font-size:1.6rem; font-weight:800; color:#0f766e; margin-top:2px;" id="statDistrictFilled">0</div>
@@ -1643,6 +1647,8 @@
                                 <option value="">All Status</option>
                                 <option value="pending">Pending Roles (⚠️ Left)</option>
                                 <option value="completed">Completed (✓)</option>
+                                <option value="resp_missing">🔴 Resp. Categories Missing (Not 3/3)</option>
+                                <option value="resp_complete">✓ All 3 Resp. Categories Covered</option>
                                 <option value="district_pending">District Info Pending (0)</option>
                             </select>
                         </div>
@@ -1698,12 +1704,18 @@
                                     <th style="padding:10px 8px; text-align:center; cursor:pointer; user-select:none; width:100px;" onclick="setTrackerSort('totalLeft')" title="Click to sort by Overall Status">
                                         <div style="display:inline-flex; align-items:center; gap:3px;">Status <span id="sort_icon_totalLeft">↕️</span></div>
                                     </th>
+                                    <th style="padding:10px 8px; text-align:center; cursor:pointer; user-select:none; width:130px;" onclick="setTrackerSort('respMissingCount')" title="Click to sort by Responsibility Categories Coverage">
+                                        <div style="display:inline-flex; flex-direction:column; align-items:center;">
+                                            <span>Resp. (B/S) <span id="sort_icon_respMissingCount">↕️</span></span>
+                                            <small style="font-size:0.68rem; text-transform:none; font-weight:normal; opacity:0.8;">(3+3 Cats)</small>
+                                        </div>
+                                    </th>
                                     <th style="padding:10px 12px; min-width:240px;">Calling Remarks / Notes</th>
                                 </tr>
                             </thead>
                             <tbody id="trackerTableBody">
                                 <tr>
-                                    <td colspan="10" style="text-align:center; padding:40px; color:#64748b;">
+                                    <td colspan="11" style="text-align:center; padding:40px; color:#64748b;">
                                         <div style="font-size:1.8rem; margin-bottom:8px; animation:rSpin 1s linear infinite; display:inline-block;">⏳</div>
                                         <div>Loading real-time branch tracker data from Google Sheet...</div>
                                     </td>
@@ -4612,8 +4624,15 @@
             renderTrackerTable();
         }
 
+        function filterByRespMissing() {
+            const sel = document.getElementById('trackerStatusFilter');
+            if (!sel) return;
+            sel.value = (sel.value === 'resp_missing') ? '' : 'resp_missing';
+            applyTrackerFilters(true);
+        }
+
         function updateTrackerSortIcons() {
-            const cols = ['state', 'branch', 'distFilled', 'bbbh', 'bbbm', 'bsbh', 'bsbm', 'totalLeft'];
+            const cols = ['state', 'branch', 'distFilled', 'bbbh', 'bbbm', 'bsbh', 'bsbm', 'totalLeft', 'respMissingCount'];
             cols.forEach(c => {
                 const el = document.getElementById('sort_icon_' + c);
                 if (el) {
@@ -4954,7 +4973,7 @@
             if (tbody && !trackerDataCache) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="9" style="text-align:center; padding:40px; color:#64748b;">
+                        <td colspan="11" style="text-align:center; padding:40px; color:#64748b;">
                             <div style="font-size:1.8rem; margin-bottom:8px; animation:rSpin 1s linear infinite; display:inline-block;">⏳</div>
                             <div>Fetching latest real-time status from Google Sheet...</div>
                         </td>
@@ -5036,6 +5055,32 @@
 
                 const isPocComplete = (totalLeft === 0);
 
+                // Compute 3-Category Responsibility Coverage for Brothers Members & Sisters Members
+                const membersList = data.members || [];
+                const brosCats = new Set();
+                const sisCats = new Set();
+                membersList.forEach(m => {
+                    const rUpper = (m.role || '').toUpperCase();
+                    const isHead = (rUpper.includes('BBBH') || rUpper.includes('BSBH'));
+                    if (isHead) return;
+                    const respNorm = (m.responsibility || '').replace(/\s+/g, ' ').trim().toLowerCase();
+                    let catKey = '';
+                    if (respNorm.startsWith('category 1')) catKey = 'cat1';
+                    else if (respNorm.startsWith('category 2')) catKey = 'cat2';
+                    else if (respNorm.startsWith('category 3')) catKey = 'cat3';
+                    if (!catKey) return;
+                    if (rUpper.includes('BSBM') || rUpper.includes('BS')) {
+                        sisCats.add(catKey);
+                    } else {
+                        brosCats.add(catKey);
+                    }
+                });
+
+                const brosCovered = brosCats.size;
+                const sisCovered = sisCats.size;
+                const respMissingCount = (3 - brosCovered) + (3 - sisCovered);
+                const isRespComplete = (respMissingCount === 0);
+
                 return {
                     state: item.state,
                     branch: item.branch,
@@ -5050,7 +5095,11 @@
                     bsbmLeft: bsbmLeft,
                     totalLeft: totalLeft,
                     isPocComplete: isPocComplete,
-                    members: data.members || [],
+                    brosCovered: brosCovered,
+                    sisCovered: sisCovered,
+                    respMissingCount: respMissingCount,
+                    isRespComplete: isRespComplete,
+                    members: membersList,
                     remark: data.remark || '',
                     remarkUpdated: data.remarkUpdated || ''
                 };
@@ -5083,6 +5132,8 @@
                 if (searchQ && !r.branch.toLowerCase().includes(searchQ)) return false;
                 if (selectedStatus === 'completed' && !r.isPocComplete) return false;
                 if (selectedStatus === 'pending' && r.isPocComplete) return false;
+                if (selectedStatus === 'resp_missing' && r.isRespComplete) return false;
+                if (selectedStatus === 'resp_complete' && !r.isRespComplete) return false;
                 if (selectedStatus === 'district_pending' && r.distFilled > 0) return false;
                 return true;
             });
@@ -5091,6 +5142,7 @@
             let totalPocComplete = 0;
             let totalDistrictFilled = 0;
             let totalPocPending = 0;
+            let totalRespMissing = 0;
             let sumBBBH = 0, sumBBBM = 0, sumBSBH = 0, sumBSBM = 0;
             const uniqueStatesInFiltered = new Set();
 
@@ -5098,6 +5150,7 @@
                 uniqueStatesInFiltered.add(r.state);
                 if (r.isPocComplete) totalPocComplete++;
                 else totalPocPending++;
+                if (!r.isRespComplete) totalRespMissing++;
                 if (r.distFilled === 1) totalDistrictFilled++;
                 sumBBBH += r.bbbh;
                 sumBBBM += r.bbbm;
@@ -5108,6 +5161,7 @@
             const totalEl = document.getElementById('statTotalBranches');
             const compEl = document.getElementById('statPocComplete');
             const pendEl = document.getElementById('statPocPending');
+            const respMissEl = document.getElementById('statRespMissing');
             const distEl = document.getElementById('statDistrictFilled');
             const statesEl = document.getElementById('statUniqueStates');
 
@@ -5115,6 +5169,7 @@
             if (totalEl) totalEl.textContent = filtered.length;
             if (compEl) compEl.textContent = totalPocComplete;
             if (pendEl) pendEl.textContent = totalPocPending;
+            if (respMissEl) respMissEl.textContent = totalRespMissing;
             if (distEl) distEl.textContent = totalDistrictFilled;
 
             const bbbhEl = document.getElementById('statTotalBBBH');
@@ -5160,7 +5215,7 @@
             if (filtered.length === 0) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="9" style="text-align:center; padding:30px; color:#64748b;">
+                        <td colspan="11" style="text-align:center; padding:30px; color:#64748b;">
                             No branches matched the selected filter criteria.
                         </td>
                     </tr>
@@ -5201,6 +5256,17 @@
                     overallBadge = `<span style="background:#fef3c7; color:#92400e; border:1.5px solid #fcd34d; padding:5px 12px; border-radius:8px; font-weight:800; font-size:0.82rem; display:inline-block; white-space:nowrap; box-shadow:0 1px 4px rgba(245,158,11,0.2);">⚠️ ${r.totalLeft} Left</span>`;
                 }
 
+                let respBadge;
+                if (r.isRespComplete) {
+                    respBadge = `<span style="background:#dcfce7; color:#15803d; border:1.5px solid #86efac; padding:4px 10px; border-radius:8px; font-weight:800; font-size:0.78rem; display:inline-block; white-space:nowrap;">✓ 3/3 B • 3/3 S</span>`;
+                } else {
+                    respBadge = `<span style="background:#fee2e2; color:#b91c1c; border:1.5px solid #f87171; padding:4px 10px; border-radius:8px; font-weight:800; font-size:0.78rem; display:inline-block; white-space:nowrap;" title="Not all 3 responsibility categories are covered for Brothers/Sisters">🔴 B:${r.brosCovered}/3 • S:${r.sisCovered}/3</span>`;
+                }
+
+                // Highlight row light red if members have submitted but all 3 categories are NOT covered
+                const rowNeedsRespAlert = (!r.isRespComplete && r.members && r.members.length > 0);
+                const baseRowBg = rowNeedsRespAlert ? '#fef2f2' : 'transparent';
+
                 let remarkHtml = '';
                 if (r.remark) {
                     remarkHtml = `
@@ -5223,7 +5289,7 @@
                 }
 
                 html += `
-                    <tr style="border-bottom:1px solid #e2e8f0; transition:background 0.15s ease; cursor:pointer;" onclick="showBranchModal('${r.branch.replace(/'/g, "\\'")}', '${r.state.replace(/'/g, "\\'")}')" onmouseover="this.style.background='#f0fdf4'" onmouseout="this.style.background='transparent'" title="Click to view submitted members & remaining vacancies">
+                    <tr style="border-bottom:1px solid #e2e8f0; background:${baseRowBg}; transition:background 0.15s ease; cursor:pointer;" onclick="showBranchModal('${r.branch.replace(/'/g, "\\'")}', '${r.state.replace(/'/g, "\\'")}')" onmouseover="this.style.background='#f0fdf4'" onmouseout="this.style.background='${baseRowBg}'" title="Click to view submitted members & remaining vacancies">
                         <td style="padding:10px 8px; color:#94a3b8; font-weight:600; text-align:center;">${idx + 1}</td>
                         <td style="padding:10px 10px; font-weight:600; color:#334155;">${r.state}</td>
                         <td style="padding:10px 10px; font-weight:700; color:#0284c7; font-size:0.92rem;">
@@ -5238,6 +5304,7 @@
                         <td style="padding:10px 6px; text-align:center;">${getRoleBadge(r.bsbh, 1, r.bsbhLeft)}</td>
                         <td style="padding:10px 6px; text-align:center;">${getRoleBadge(r.bsbm, 3, r.bsbmLeft)}</td>
                         <td style="padding:10px 8px; text-align:center;">${overallBadge}</td>
+                        <td style="padding:10px 8px; text-align:center;">${respBadge}</td>
                         <td style="padding:10px 12px;" onclick="event.stopPropagation()">${remarkHtml}</td>
                     </tr>
                 `;
