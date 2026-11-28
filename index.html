@@ -6373,14 +6373,18 @@
 
             const respLower = (currentResp || '').toLowerCase();
 
+            const coordWrap = document.getElementById('respModalCoordWrap');
             if (isHead) {
-                // Fixed & locked for Branch Heads
+                // Fixed & locked for Branch Heads (Visible)
+                if (coordWrap) coordWrap.style.display = 'flex';
                 checkCoord.checked = true;
                 checkCoord.disabled = true;
                 fixedBadge.style.display = 'inline-block';
             } else {
+                // Completely hidden for regular members
+                if (coordWrap) coordWrap.style.display = 'none';
+                checkCoord.checked = false;
                 checkCoord.disabled = false;
-                checkCoord.checked = respLower.includes('team coordination');
                 fixedBadge.style.display = 'none';
             }
 
@@ -6415,7 +6419,7 @@
             const checkCat3 = document.getElementById('respCheckCat3');
 
             const selectedParts = [];
-            if (isHead || (checkCoord && checkCoord.checked)) {
+            if (isHead) {
                 selectedParts.push('Team Coordination');
             }
             if (checkCat1 && checkCat1.checked) {
