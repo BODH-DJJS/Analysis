@@ -1670,43 +1670,61 @@
             justify-content: center;
             flex-shrink: 0;
         }
-        #branchMembersModal .bm-resp-select {
-            flex: 1;
+        #branchMembersModal .bm-resp-cell-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
             min-width: 0;
-            width: 0;
-            max-width: 100%;
-            text-overflow: ellipsis;
-            padding: 7px 10px;
-            border-radius: 8px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            color: #1e293b;
-            font-family: inherit;
-            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+            width: 100%;
         }
-        #branchMembersModal .bm-resp-select:not(:disabled):focus {
-            outline: none;
-            border-color: #4f46e5 !important;
-            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+        #branchMembersModal .bm-resp-pills-list {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 5px;
+            min-width: 0;
         }
-        #branchMembersModal .bm-save-btn {
+        #branchMembersModal .bm-resp-pill {
+            display: inline-flex;
             align-items: center;
             gap: 4px;
-            padding: 7px 12px;
-            background: linear-gradient(135deg, #4f46e5, #4338ca);
-            color: #ffffff;
-            border: none;
-            border-radius: 8px;
-            font-size: 0.75rem;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.73rem;
             font-weight: 700;
-            cursor: pointer;
+            line-height: 1.25;
             white-space: nowrap;
-            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.28);
-            transition: all 0.15s ease;
         }
-        #branchMembersModal .bm-save-btn:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.36);
+        #branchMembersModal .bm-resp-pill.is-coord {
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+        }
+        #branchMembersModal .bm-resp-pill.is-cat1 {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+        }
+        #branchMembersModal .bm-resp-pill.is-cat2 {
+            background: #f0fdf4;
+            color: #15803d;
+            border: 1px solid #bbf7d0;
+        }
+        #branchMembersModal .bm-resp-pill.is-cat3 {
+            background: #faf5ff;
+            color: #7e22ce;
+            border: 1px solid #e9d5ff;
+        }
+        #branchMembersModal .bm-resp-pill.is-custom {
+            background: #f8fafc;
+            color: #334155;
+            border: 1px solid #e2e8f0;
+        }
+        #branchMembersModal .bm-resp-pill.is-empty {
+            background: #fffbeb;
+            color: #b45309;
+            border: 1px solid #fde68a;
         }
         #branchMembersModal .bm-district-card {
             background: #ffffff;
@@ -1756,7 +1774,7 @@
             #branchMembersModal .bm-table tbody td:nth-child(2) { align-self: center; }
             #branchMembersModal .bm-table tbody td:nth-child(3),
             #branchMembersModal .bm-table tbody td:nth-child(4) { grid-column: 1 / -1; }
-            #branchMembersModal .bm-resp-select { min-width: 0; max-width: 100%; width: 100%; text-overflow: ellipsis; }
+            #branchMembersModal .bm-resp-cell-wrap { flex-direction: row; }
         }
 
     </style>
@@ -2245,6 +2263,92 @@
                         <div style="padding:14px 22px; background:#f8fafc; border-top:1px solid #e2e8f0; display:flex; justify-content:flex-end; gap:10px; border-radius:0 0 16px 16px;">
                             <button type="button" onclick="closeRemarkModal()" style="padding:8px 16px; background:#e2e8f0; color:#475569; font-weight:700; font-size:0.88rem; border:none; border-radius:8px; cursor:pointer;">Cancel</button>
                             <button type="button" id="btnSaveRemark" onclick="submitBranchRemark()" style="padding:8px 20px; background:linear-gradient(135deg, #0284c7, #0369a1); color:#fff; font-weight:700; font-size:0.88rem; border:none; border-radius:8px; cursor:pointer; box-shadow:0 2px 6px rgba(2,132,199,0.3);">💾 Save Remark</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Multi-Category Responsibility Selection Modal -->
+                <div id="memberRespModal" style="display:none; position:fixed; z-index:10003; left:0; top:0; width:100%; height:100%; background:rgba(15,23,42,0.72); backdrop-filter:blur(4px); justify-content:center; align-items:center; padding:16px;">
+                    <div style="background:#fff; border-radius:16px; width:100%; max-width:520px; box-shadow:0 24px 48px rgba(0,0,0,0.3); border:1px solid #e2e8f0; animation:regScaleIn 0.25s ease;">
+                        <div style="background:linear-gradient(135deg, #0d9488, #0f766e); color:#fff; padding:16px 22px; border-radius:16px 16px 0 0; display:flex; justify-content:space-between; align-items:center;">
+                            <div>
+                                <h3 style="margin:0; font-size:1.15rem; font-weight:800; display:flex; align-items:center; gap:8px;">
+                                    <span>📋</span> <span>Assign Responsibilities</span>
+                                </h3>
+                                <div id="respModalSub" style="font-size:0.8rem; color:#ccfbf1; margin-top:2px;">Branch Name</div>
+                            </div>
+                            <button onclick="closeMemberRespModal()" style="background:rgba(255,255,255,0.2); border:none; color:#fff; font-size:1.1rem; width:30px; height:30px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center;">✕</button>
+                        </div>
+                        <div style="padding:20px 22px;">
+                            <input type="hidden" id="respModalBranchInput" value="" />
+                            <input type="hidden" id="respModalNameInput" value="" />
+                            <input type="hidden" id="respModalRowInput" value="" />
+                            <input type="hidden" id="respModalRoleInput" value="" />
+
+                            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px 14px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                                <div>
+                                    <div style="font-size:0.73rem; font-weight:700; color:#64748b; text-transform:uppercase;">Member Name:</div>
+                                    <div id="respModalMemberName" style="font-size:1rem; font-weight:800; color:#0f172a; margin-top:2px;">Name</div>
+                                </div>
+                                <div style="text-align:right;">
+                                    <div style="font-size:0.73rem; font-weight:700; color:#64748b; text-transform:uppercase;">Role:</div>
+                                    <span id="respModalCurrentRoleBadge" style="display:inline-block; margin-top:2px; font-weight:800; background:#e2e8f0; color:#1e293b; padding:2px 8px; border-radius:6px; font-size:0.78rem;">BBBM</span>
+                                </div>
+                            </div>
+
+                            <label style="display:block; font-size:0.85rem; font-weight:700; color:#334155; margin-bottom:10px;">
+                                Select Categories / Tasks (Multiple can be selected):
+                            </label>
+
+                            <div style="display:flex; flex-direction:column; gap:9px;">
+                                <!-- Team Coordination (Fixed & locked for Heads) -->
+                                <label id="respModalCoordWrap" style="display:flex; align-items:flex-start; gap:10px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:10px 12px; cursor:pointer; transition:all 0.15s ease;">
+                                    <input type="checkbox" id="respCheckCoord" style="width:18px; height:18px; margin-top:2px; cursor:pointer;" />
+                                    <div style="min-width:0; flex:1;">
+                                        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                                            <span style="font-weight:800; color:#0f172a; font-size:0.86rem;">🎯 Team Coordination</span>
+                                            <span id="respCoordFixedBadge" style="display:none; font-size:0.67rem; font-weight:800; background:#dcfce7; color:#15803d; border:1px solid #86efac; padding:1px 6px; border-radius:4px;">Fixed for Head</span>
+                                        </div>
+                                        <div style="font-size:0.76rem; color:#64748b; margin-top:2px;">Overall branch leadership, planning, coordination &amp; POC management.</div>
+                                    </div>
+                                </label>
+
+                                <!-- Category 1 -->
+                                <label style="display:flex; align-items:flex-start; gap:10px; background:#eff6ff; border:1.5px solid #bfdbfe; border-radius:10px; padding:10px 12px; cursor:pointer; transition:all 0.15s ease;">
+                                    <input type="checkbox" id="respCheckCat1" style="width:18px; height:18px; margin-top:2px; cursor:pointer;" />
+                                    <div style="min-width:0; flex:1;">
+                                        <div style="font-weight:800; color:#1e40af; font-size:0.86rem;">📢 Category 1: PR, Speaking &amp; Counselling</div>
+                                        <div style="font-size:0.76rem; color:#3b82f6; margin-top:2px;">Public relations, announcements, counseling, speaker coordination.</div>
+                                    </div>
+                                </label>
+
+                                <!-- Category 2 -->
+                                <label style="display:flex; align-items:flex-start; gap:10px; background:#f0fdf4; border:1.5px solid #bbf7d0; border-radius:10px; padding:10px 12px; cursor:pointer; transition:all 0.15s ease;">
+                                    <input type="checkbox" id="respCheckCat2" style="width:18px; height:18px; margin-top:2px; cursor:pointer;" />
+                                    <div style="min-width:0; flex:1;">
+                                        <div style="font-weight:800; color:#166534; font-size:0.86rem;">📊 Category 2: Reporting, Media &amp; Other Activities</div>
+                                        <div style="font-size:0.76rem; color:#15803d; margin-top:2px;">Event reporting, documentation, press releases &amp; other operational tasks.</div>
+                                    </div>
+                                </label>
+
+                                <!-- Category 3 -->
+                                <label style="display:flex; align-items:flex-start; gap:10px; background:#faf5ff; border:1.5px solid #e9d5ff; border-radius:10px; padding:10px 12px; cursor:pointer; transition:all 0.15s ease;">
+                                    <input type="checkbox" id="respCheckCat3" style="width:18px; height:18px; margin-top:2px; cursor:pointer;" />
+                                    <div style="min-width:0; flex:1;">
+                                        <div style="font-weight:800; color:#6b21a8; font-size:0.86rem;">📸 Category 3: Photo/Video &amp; Editing</div>
+                                        <div style="font-size:0.76rem; color:#7e22ce; margin-top:2px;">Photography, videography, camera handling &amp; photo/video post-production.</div>
+                                    </div>
+                                </label>
+                            </div>
+
+                            <div id="respModalStatus" style="font-size:0.82rem; margin-top:12px; min-height:20px;"></div>
+                        </div>
+                        <div style="padding:14px 22px; background:#f8fafc; border-top:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; border-radius:0 0 16px 16px;">
+                            <span style="font-size:0.75rem; color:#64748b;">Multiple categories can be assigned.</span>
+                            <div style="display:flex; gap:10px;">
+                                <button type="button" onclick="closeMemberRespModal()" style="padding:8px 16px; background:#e2e8f0; color:#475569; font-weight:700; font-size:0.88rem; border:none; border-radius:8px; cursor:pointer;">Cancel</button>
+                                <button type="button" id="btnSaveMemberResp" onclick="submitChangeMemberResponsibilityModal()" style="padding:8px 20px; background:linear-gradient(135deg, #0d9488, #0f766e); color:#fff; font-weight:700; font-size:0.88rem; border:none; border-radius:8px; cursor:pointer; box-shadow:0 2px 6px rgba(13,148,136,0.3);">💾 Save Responsibilities</button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -5526,24 +5630,22 @@
 
                 const isPocComplete = (totalLeft === 0);
 
-                // Compute 3-Category Responsibility Coverage for Brothers Members & Sisters Members
+                // Compute 3-Category Responsibility Coverage for Brothers & Sisters (Heads + Members)
                 const membersList = data.members || [];
                 const brosCats = new Set();
                 const sisCats = new Set();
                 membersList.forEach(m => {
                     const rUpper = (m.role || '').toUpperCase();
-                    const isHead = (rUpper.includes('BBBH') || rUpper.includes('BSBH'));
-                    if (isHead) return;
-                    const respNorm = (m.responsibility || '').replace(/\s+/g, ' ').trim().toLowerCase();
-                    let catKey = '';
-                    if (respNorm.startsWith('category 1')) catKey = 'cat1';
-                    else if (respNorm.startsWith('category 2')) catKey = 'cat2';
-                    else if (respNorm.startsWith('category 3')) catKey = 'cat3';
-                    if (!catKey) return;
-                    if (rUpper.includes('BSBM') || rUpper.includes('BS')) {
-                        sisCats.add(catKey);
-                    } else {
-                        brosCats.add(catKey);
+                    const isSis = (rUpper.includes('BSBM') || rUpper.includes('BSBH') || rUpper.includes('BS'));
+                    const respNorm = (m.responsibility || '').toLowerCase();
+                    if (respNorm.includes('category 1')) {
+                        if (isSis) sisCats.add('cat1'); else brosCats.add('cat1');
+                    }
+                    if (respNorm.includes('category 2')) {
+                        if (isSis) sisCats.add('cat2'); else brosCats.add('cat2');
+                    }
+                    if (respNorm.includes('category 3')) {
+                        if (isSis) sisCats.add('cat3'); else brosCats.add('cat3');
                     }
                 });
 
@@ -5937,24 +6039,26 @@
             function renderBranchGroupSection(groupTitle, groupIcon, groupTheme, groupCategories, groupMembers) {
                 const { accentColor, headerGrad, headerColor, badgeBg, badgeColor, badgeBorder, avatarBg, avatarColor, headAvatarBg } = groupTheme;
 
-                // Count how many members in this section belong to each of the 3 Categories
+                // Count how many members in this section belong to each of the 3 Categories (multi-category supported, Heads included)
                 const catCounts = [
-                    { key: 'cat1', shortLabel: 'Category 1: PR & Speaking', norm: memberRespOptions[0].replace(/\s+/g, ' ').trim().toLowerCase(), count: 0 },
-                    { key: 'cat2', shortLabel: 'Category 2: Reporting & Media', norm: memberRespOptions[1].replace(/\s+/g, ' ').trim().toLowerCase(), count: 0 },
-                    { key: 'cat3', shortLabel: 'Category 3: Photo & Video', norm: memberRespOptions[2].replace(/\s+/g, ' ').trim().toLowerCase(), count: 0 }
+                    { key: 'cat1', shortLabel: 'Category 1: PR & Speaking', count: 0 },
+                    { key: 'cat2', shortLabel: 'Category 2: Reporting & Media', count: 0 },
+                    { key: 'cat3', shortLabel: 'Category 3: Photo & Video', count: 0 }
                 ];
                 let unassignedCount = 0;
 
                 groupMembers.forEach(m => {
                     const rUpper = (m.role || '').toUpperCase();
                     const isHead = (rUpper.includes('BBBH') || rUpper.includes('BSBH'));
-                    const respNorm = (m.responsibility || '').replace(/\s+/g, ' ').trim().toLowerCase();
+                    const respNorm = (m.responsibility || '').toLowerCase();
+                    let hasCat = false;
+                    if (respNorm.includes('category 1')) { catCounts[0].count++; hasCat = true; }
+                    if (respNorm.includes('category 2')) { catCounts[1].count++; hasCat = true; }
+                    if (respNorm.includes('category 3')) { catCounts[2].count++; hasCat = true; }
                     if (isHead) {
-                        if (respNorm !== 'team coordination') unassignedCount++;
+                        if (!respNorm || (!respNorm.includes('team coordination') && !hasCat)) unassignedCount++;
                     } else {
-                        const matchedCat = catCounts.find(c => c.norm === respNorm);
-                        if (matchedCat) matchedCat.count++;
-                        else unassignedCount++;
+                        if (!hasCat) unassignedCount++;
                     }
                 });
 
@@ -6047,37 +6151,40 @@
                                         const isHead = (mRoleCode === 'BBBH' || mRoleCode === 'BSBH');
                                         const initials = escapeHtml(getInitials(rawName));
 
-                                        const selectId = `respSelect_${idx}`;
-                                        const btnId = `respSaveBtn_${idx}`;
-                                        const statusId = `respStatus_${idx}`;
-
-                                        let optionsHtml = '';
+                                        // Parse multi-category pills
+                                        let pillsHtml = '';
                                         let isMissingResp = false;
+                                        const curRespLower = curResp.toLowerCase();
+                                        const hasCoord = curRespLower.includes('team coordination') || (isHead && !curRespLower.includes('category'));
+                                        const hasCat1 = curRespLower.includes('category 1');
+                                        const hasCat2 = curRespLower.includes('category 2');
+                                        const hasCat3 = curRespLower.includes('category 3');
+
                                         if (isHead) {
-                                            const isCoord = (curRespNorm === 'team coordination');
-                                            if (!isCoord) isMissingResp = true;
-                                            if (curResp && !isCoord) {
-                                                optionsHtml += `<option value="${escapeHtml(curResp)}" selected>${escapeHtml(curResp)} (Current)</option>`;
-                                            }
-                                            optionsHtml += `<option value="Team Coordination" ${(!curResp || isCoord) ? 'selected' : ''}>Team Coordination</option>`;
-                                        } else {
-                                            let matchedStandard = false;
-                                            memberRespOptions.forEach(opt => {
-                                                const optNorm = opt.replace(/\s+/g, ' ').trim().toLowerCase();
-                                                const isMatch = (curRespNorm === optNorm);
-                                                if (isMatch) matchedStandard = true;
-                                                optionsHtml += `<option value="${escapeHtml(opt)}" ${isMatch ? 'selected' : ''}>${escapeHtml(opt)}</option>`;
-                                            });
-                                            if (!matchedStandard) {
-                                                isMissingResp = true;
-                                                const placeholderText = curResp ? `${curResp} (Current)` : '-- Select Responsibility --';
-                                                optionsHtml = `<option value="${escapeHtml(curResp)}" selected disabled>${escapeHtml(placeholderText)}</option>` + optionsHtml;
-                                            }
+                                            pillsHtml += `<span class="bm-resp-pill is-coord" title="Team Coordination (Fixed for Head)">🎯 Team Coordination</span>`;
+                                        }
+                                        if (hasCat1) {
+                                            pillsHtml += `<span class="bm-resp-pill is-cat1" title="Category 1 PR, Speaking & Counselling">📢 Category 1</span>`;
+                                        }
+                                        if (hasCat2) {
+                                            pillsHtml += `<span class="bm-resp-pill is-cat2" title="Category 2 Reporting, Media & Other Activities">📊 Category 2</span>`;
+                                        }
+                                        if (hasCat3) {
+                                            pillsHtml += `<span class="bm-resp-pill is-cat3" title="Category 3 Photo/Video & Editing">📸 Category 3</span>`;
                                         }
 
-                                        const headNeedsFix = isHead && curRespNorm !== 'team coordination';
-                                        const selBorder = isMissingResp ? '#f59e0b' : '#cbd5e1';
-                                        const isLockedHead = (isHead && !headNeedsFix);
+                                        if (!isHead && !hasCat1 && !hasCat2 && !hasCat3) {
+                                            if (curResp) {
+                                                pillsHtml += `<span class="bm-resp-pill is-custom" title="${escapeHtml(curResp)}">${escapeHtml(curResp)}</span>`;
+                                            } else {
+                                                isMissingResp = true;
+                                                pillsHtml += `<span class="bm-resp-pill is-empty">⚠️ Not Assigned</span>`;
+                                            }
+                                        } else if (isHead && !hasCoord && !hasCat1 && !hasCat2 && !hasCat3) {
+                                            isMissingResp = true;
+                                        }
+
+                                        const curRespJs = escJsAttr(curResp);
 
                                         return `
                                         <tr class="${isMissingResp ? 'bm-row-missing' : ''}">
@@ -6110,26 +6217,17 @@
                                                 </div>
                                             </td>
                                             <td>
-                                                <div style="display:flex; align-items:center; gap:6px;">
-                                                    ${isLockedHead
-                                                        ? '<span class="bm-lock-badge" title="Fixed for Branch Heads">🔒</span>'
-                                                        : `<button type="button" class="bm-edit-resp-btn" title="Edit Responsibility" onclick="const s=document.getElementById('${selectId}'); if(s){ s.focus(); try{ if(typeof s.showPicker==='function') s.showPicker(); }catch(_){} }">✏️</button>`
-                                                    }
-                                                    <select id="${selectId}"
-                                                        class="bm-resp-select"
-                                                        ${isLockedHead ? 'disabled title="Branch Heads only have Team Coordination"' : 'title="Select responsibility to update"'}
-                                                        onchange="onMemberRespSelectChange(${idx}, '${escJsAttr(curResp)}')"
-                                                        style="border:1.5px solid ${selBorder}; background:${isLockedHead ? '#f8fafc' : '#ffffff'}; cursor:${isLockedHead ? 'not-allowed' : 'pointer'}; color:${isLockedHead ? '#475569' : '#0f172a'};">
-                                                        ${optionsHtml}
-                                                    </select>
-                                                    <button type="button" id="${btnId}"
-                                                        class="bm-save-btn"
-                                                        onclick="submitChangeMemberResponsibility(${idx}, '${mBranchJs}', '${mNameJs}', '${mRowJs}')"
-                                                        style="display:${headNeedsFix ? 'inline-flex' : 'none'};">
-                                                        💾 Save
+                                                <div class="bm-resp-cell-wrap">
+                                                    <div class="bm-resp-pills-list">
+                                                        ${pillsHtml}
+                                                    </div>
+                                                    <button type="button"
+                                                        class="bm-edit-resp-btn"
+                                                        title="Assign / Edit Responsibilities (Multi-category)"
+                                                        onclick="openMemberRespModal('${mBranchJs}', '${mNameJs}', '${mRoleJs}', '${curRespJs}', '${mRowJs}')">
+                                                        ✏️
                                                     </button>
                                                 </div>
-                                                <div id="${statusId}" class="bm-resp-status">${isMissingResp ? '<span style="display:inline-flex; align-items:center; gap:4px; background:#fef3c7; color:#92400e; padding:2px 8px; border-radius:6px; font-weight:700;">⚠️ Responsibility not assigned</span>' : ''}</div>
                                             </td>
                                         </tr>
                                         `;
@@ -6242,25 +6340,99 @@
             if (modal) modal.style.display = 'none';
         }
 
-        function onMemberRespSelectChange(idx, originalResp) {
-            const sel = document.getElementById(`respSelect_${idx}`);
-            const btn = document.getElementById(`respSaveBtn_${idx}`);
-            const statusEl = document.getElementById(`respStatus_${idx}`);
-            if (!sel || !btn) return;
-            const normNew = (sel.value || '').replace(/\s+/g, ' ').trim();
-            const normOld = (originalResp || '').replace(/\s+/g, ' ').trim();
-            btn.style.display = (normNew && normNew !== normOld) ? 'inline-flex' : 'none';
-            if (statusEl) statusEl.innerHTML = '';
+        // ============================================================
+        // Multi-Category Responsibility Modal Logic
+        // ============================================================
+        function openMemberRespModal(branchName, memberName, currentRole, currentResp, row) {
+            const modal = document.getElementById('memberRespModal');
+            if (!modal) return;
+
+            document.getElementById('respModalBranchInput').value = branchName;
+            document.getElementById('respModalNameInput').value = memberName;
+            document.getElementById('respModalRowInput').value = row || '';
+            document.getElementById('respModalRoleInput').value = currentRole || '';
+
+            document.getElementById('respModalSub').textContent = `Branch: ${branchName}`;
+            document.getElementById('respModalMemberName').textContent = memberName;
+            document.getElementById('respModalCurrentRoleBadge').textContent = currentRole;
+            document.getElementById('respModalStatus').innerHTML = '';
+
+            const saveBtn = document.getElementById('btnSaveMemberResp');
+            saveBtn.disabled = false;
+            saveBtn.innerHTML = '💾 Save Responsibilities';
+
+            const rUpper = (currentRole || '').toUpperCase();
+            const isHead = (rUpper.includes('BBBH') || rUpper.includes('BSBH'));
+
+            const checkCoord = document.getElementById('respCheckCoord');
+            const fixedBadge = document.getElementById('respCoordFixedBadge');
+            const checkCat1 = document.getElementById('respCheckCat1');
+            const checkCat2 = document.getElementById('respCheckCat2');
+            const checkCat3 = document.getElementById('respCheckCat3');
+
+            const respLower = (currentResp || '').toLowerCase();
+
+            if (isHead) {
+                // Fixed & locked for Branch Heads
+                checkCoord.checked = true;
+                checkCoord.disabled = true;
+                fixedBadge.style.display = 'inline-block';
+            } else {
+                checkCoord.disabled = false;
+                checkCoord.checked = respLower.includes('team coordination');
+                fixedBadge.style.display = 'none';
+            }
+
+            checkCat1.checked = respLower.includes('category 1');
+            checkCat2.checked = respLower.includes('category 2');
+            checkCat3.checked = respLower.includes('category 3');
+
+            modal.style.display = 'flex';
         }
 
-        async function submitChangeMemberResponsibility(idx, branchName, memberName, row) {
-            const sel = document.getElementById(`respSelect_${idx}`);
-            const btn = document.getElementById(`respSaveBtn_${idx}`);
-            const statusEl = document.getElementById(`respStatus_${idx}`);
-            if (!sel || !btn) return;
+        function closeMemberRespModal() {
+            const modal = document.getElementById('memberRespModal');
+            if (modal) modal.style.display = 'none';
+        }
 
-            const newResp = sel.value.trim();
-            if (!newResp) return;
+        async function submitChangeMemberResponsibilityModal() {
+            const branchName = document.getElementById('respModalBranchInput').value.trim();
+            const memberName = document.getElementById('respModalNameInput').value.trim();
+            const row = document.getElementById('respModalRowInput').value.trim();
+            const currentRole = document.getElementById('respModalRoleInput').value.trim();
+            const statusEl = document.getElementById('respModalStatus');
+            const saveBtn = document.getElementById('btnSaveMemberResp');
+
+            if (!branchName || !memberName) return;
+
+            const rUpper = currentRole.toUpperCase();
+            const isHead = (rUpper.includes('BBBH') || rUpper.includes('BSBH'));
+
+            const checkCoord = document.getElementById('respCheckCoord');
+            const checkCat1 = document.getElementById('respCheckCat1');
+            const checkCat2 = document.getElementById('respCheckCat2');
+            const checkCat3 = document.getElementById('respCheckCat3');
+
+            const selectedParts = [];
+            if (isHead || (checkCoord && checkCoord.checked)) {
+                selectedParts.push('Team Coordination');
+            }
+            if (checkCat1 && checkCat1.checked) {
+                selectedParts.push('Category 1 PR, Speaking & Counselling');
+            }
+            if (checkCat2 && checkCat2.checked) {
+                selectedParts.push('Category 2 Reporting, Media & Other Activities');
+            }
+            if (checkCat3 && checkCat3.checked) {
+                selectedParts.push('Category 3 Photography, Videography & Photo/Video Editing');
+            }
+
+            if (selectedParts.length === 0) {
+                statusEl.innerHTML = '<span style="color:#b91c1c; font-weight:700;">⚠️ Please select at least one responsibility or category.</span>';
+                return;
+            }
+
+            const newResp = selectedParts.join(', ');
 
             let editorEmail = '';
             try {
@@ -6268,9 +6440,9 @@
                 if (userData) editorEmail = JSON.parse(userData).email || '';
             } catch (_) {}
 
-            btn.disabled = true;
-            btn.innerHTML = '⏳...';
-            if (statusEl) statusEl.innerHTML = '<span style="color:#4f46e5; font-weight:600;">Saving to sheet...</span>';
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = '⏳ Saving...';
+            statusEl.innerHTML = '<span style="color:#0d9488; font-weight:600;">Updating responsibilities in Google Sheet...</span>';
 
             const normKey = branchName.toLowerCase().replace(/[^a-z0-9]/g, '');
 
@@ -6289,23 +6461,30 @@
                 });
                 const json = await res.json();
                 if (json && json.status === 'success') {
+                    statusEl.innerHTML = '<span style="color:#15803d; font-weight:700;">✓ Responsibilities updated successfully!</span>';
+
                     // Update memory cache
                     if (trackerDataCache && trackerDataCache[normKey] && Array.isArray(trackerDataCache[normKey].members)) {
                         const m = trackerDataCache[normKey].members.find(x => (row && String(x.row) === String(row)) || x.name === memberName);
                         if (m) m.responsibility = newResp;
                     }
-                    computeTrackerProcessedRows();
-                    const stateEl = document.getElementById('modalBranchSub');
-                    const stateName = stateEl ? stateEl.textContent.split('•')[0].trim() : '';
-                    await showBranchModal(branchName, stateName);
+
+                    setTimeout(async () => {
+                        closeMemberRespModal();
+                        computeTrackerProcessedRows();
+                        renderTrackerTable();
+                        const stateEl = document.getElementById('modalBranchSub');
+                        const stateName = stateEl ? stateEl.textContent.split('•')[0].trim() : '';
+                        await showBranchModal(branchName, stateName);
+                    }, 500);
                 } else {
                     throw new Error((json && json.message) || 'Server error updating responsibility');
                 }
             } catch (err) {
                 console.error('Error updating responsibility:', err);
-                btn.disabled = false;
-                btn.innerHTML = '💾 Save';
-                if (statusEl) statusEl.innerHTML = `<span style="color:#b91c1c; font-weight:700;">⚠️ ${escapeHtml(err.message || 'Network error')}</span>`;
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = '💾 Retry Save';
+                statusEl.innerHTML = `<span style="color:#b91c1c; font-weight:700;">⚠️ ${escapeHtml(err.message || 'Network error')}</span>`;
             }
         }
 
@@ -6317,6 +6496,8 @@
             if (e.target === rModal) closeRemarkModal();
             const mModal = document.getElementById('memberRoleModal');
             if (e.target === mModal) closeMemberRoleModal();
+            const respM = document.getElementById('memberRespModal');
+            if (e.target === respM) closeMemberRespModal();
         });
 
         // ============================================================
@@ -6374,6 +6555,12 @@
 
             if (!branchName || !memberName || !newRole) return;
 
+            let editorEmail = '';
+            try {
+                const userData = sessionStorage.getItem('userData');
+                if (userData) editorEmail = JSON.parse(userData).email || '';
+            } catch (_) {}
+
             saveBtn.disabled = true;
             saveBtn.innerHTML = '⏳ Updating...';
             statusEl.innerHTML = '<span style="color:#4f46e5; font-weight:600;">Updating role in Google Sheet...</span>';
@@ -6389,6 +6576,7 @@
                         branch: branchName,
                         name: memberName,
                         role: newRole,
+                        editorEmail: editorEmail,
                         row: row
                     })
                 });

@@ -247,10 +247,12 @@ function saveBranchRemark(branchName, remarkText) {
 }
 
 /**
- * Updates a member's role directly in the POC Team Leaders sheet tab.
+ * Updates a member's role directly in the POC Team Leaders sheet tab,
+ * records audit columns (Role Updated By (Email), Role Updated Timestamp, Previous Role) on the row,
+ * and appends a history entry to the "Role Change Log" tab.
  * Can find the row by exact rowIndex (1-based sheet row) or by matching (branchName, memberName).
  */
-function updateMemberRoleInSheet(branchName, memberName, newRole, targetRow) {
+function updateMemberRoleInSheet(branchName, memberName, newRole, editorEmail, targetRow) {
   try {
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
     let sheet = ss.getSheetByName(RESPONSES_SHEET_NAME);
@@ -335,8 +337,73 @@ function updateMemberRoleInSheet(branchName, memberName, newRole, targetRow) {
 
     // Update the role in the sheet (roleCol is 0-based, so +1 for Sheets 1-based column)
     const roleCell = sheet.getRange(targetSheetRow, roleCol + 1);
-    const oldRole = String(roleCell.getValue() || '');
+    const oldRole = String(roleCell.getValue() || '').trim();
     roleCell.setValue(newRole);
+
+    const timestamp = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+    const cleanEmail = String(editorEmail || '').trim() || 'Unknown';
+
+    // Ensure Role Audit Columns exist on main sheet
+    const headerRowNum = headerRowIdx + 1;
+    const headersRow = data[headerRowIdx].map(h => String(h || '').trim().toLowerCase());
+    let emailAuditCol = headersRow.findIndex(h => h === 'role updated by (email)' || h === 'role updated by');
+    let timeAuditCol = headersRow.findIndex(h => h === 'role updated timestamp' || h === 'role updated at');
+    let prevAuditCol = headersRow.findIndex(h => h === 'previous role');
+
+    let nextCol = Math.max(24, headersRow.length + 1);
+    if (emailAuditCol === -1) {
+      emailAuditCol = nextCol - 1;
+      sheet.getRange(headerRowNum, nextCol).setValue('Role Updated By (Email)').setFontWeight('bold').setBackground('#312e81').setFontColor('#ffffff');
+      nextCol++;
+    }
+    if (timeAuditCol === -1) {
+      timeAuditCol = nextCol - 1;
+      sheet.getRange(headerRowNum, nextCol).setValue('Role Updated Timestamp').setFontWeight('bold').setBackground('#312e81').setFontColor('#ffffff');
+      nextCol++;
+    }
+    if (prevAuditCol === -1) {
+      prevAuditCol = nextCol - 1;
+      sheet.getRange(headerRowNum, nextCol).setValue('Previous Role').setFontWeight('bold').setBackground('#312e81').setFontColor('#ffffff');
+    }
+
+    sheet.getRange(targetSheetRow, emailAuditCol + 1).setValue(cleanEmail);
+    sheet.getRange(targetSheetRow, timeAuditCol + 1).setValue(timestamp);
+    sheet.getRange(targetSheetRow, prevAuditCol + 1).setValue(oldRole || '(Empty)');
+
+    // Also append full audit record to dedicated 'Role Change Log' tab
+    try {
+      const logSheetName = 'Role Change Log';
+      let logSheet = ss.getSheetByName(logSheetName);
+      if (!logSheet) {
+        logSheet = ss.insertSheet(logSheetName);
+        const logHeaders = [
+          'Updated Timestamp',
+          'Branch Name',
+          'Member Name',
+          'Previous Role',
+          'Current Role',
+          'Changed By (Email)',
+          'Sheet Row'
+        ];
+        logSheet.getRange(1, 1, 1, logHeaders.length).setValues([logHeaders]);
+        const hRange = logSheet.getRange(1, 1, 1, logHeaders.length);
+        hRange.setFontWeight('bold');
+        hRange.setBackground('#312e81');
+        hRange.setFontColor('#ffffff');
+        logSheet.setFrozenRows(1);
+      }
+      logSheet.appendRow([
+        timestamp,
+        branchName,
+        memberName,
+        oldRole || '(Empty)',
+        newRole,
+        cleanEmail,
+        targetSheetRow
+      ]);
+    } catch (logErr) {
+      console.warn('Warning writing to Role Change Log tab:', logErr);
+    }
 
     return {
       status: 'success',
@@ -344,7 +411,9 @@ function updateMemberRoleInSheet(branchName, memberName, newRole, targetRow) {
       branch: branchName,
       name: memberName,
       oldRole: oldRole,
-      newRole: newRole
+      newRole: newRole,
+      updatedBy: cleanEmail,
+      updatedTimestamp: timestamp
     };
   } catch (err) {
     console.error('Error updating member role:', err);
@@ -711,9 +780,10 @@ function doGet(e) {
       const branchName = (e.parameter.branch || '').trim();
       const memberName = (e.parameter.name || '').trim();
       const newRole = (e.parameter.role || '').trim();
+      const editorEmail = (e.parameter.editorEmail || '').trim();
       const targetRow = (e.parameter.row || '').trim();
       const callback = (e.parameter.callback || '').trim();
-      const resultObj = updateMemberRoleInSheet(branchName, memberName, newRole, targetRow);
+      const resultObj = updateMemberRoleInSheet(branchName, memberName, newRole, editorEmail, targetRow);
       if (callback) {
         return ContentService
           .createTextOutput(callback + '(' + JSON.stringify(resultObj) + ')')
@@ -804,8 +874,9 @@ function doPost(e) {
       const branchName = (formData.branch || '').trim();
       const memberName = (formData.name || '').trim();
       const newRole = (formData.role || '').trim();
+      const editorEmail = (formData.editorEmail || '').trim();
       const targetRow = (formData.row || '').toString().trim();
-      const resultObj = updateMemberRoleInSheet(branchName, memberName, newRole, targetRow);
+      const resultObj = updateMemberRoleInSheet(branchName, memberName, newRole, editorEmail, targetRow);
       return ContentService
         .createTextOutput(JSON.stringify(resultObj))
         .setMimeType(ContentService.MimeType.JSON);
