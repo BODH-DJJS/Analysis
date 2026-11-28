@@ -335,9 +335,26 @@ function updateMemberRoleInSheet(branchName, memberName, newRole, editorEmail, t
       return { status: 'error', message: 'Member record not found in sheet for branch: ' + branchName + ', member: ' + memberName };
     }
 
-    // Update the role in the sheet (roleCol is 0-based, so +1 for Sheets 1-based column)
+    // Read current role in sheet
     const roleCell = sheet.getRange(targetSheetRow, roleCol + 1);
     const oldRole = String(roleCell.getValue() || '').trim();
+
+    // If new role matches old role, no update or logging is needed
+    const oldRoleNorm = oldRole.toUpperCase().replace(/[^A-Z]/g, '');
+    const newRoleNorm = String(newRole || '').toUpperCase().replace(/[^A-Z]/g, '');
+    if (oldRoleNorm === newRoleNorm || (oldRole.toLowerCase() === String(newRole || '').toLowerCase())) {
+      return {
+        status: 'success',
+        noChange: true,
+        message: 'Role is already ' + newRole + '. No update needed.',
+        row: targetSheetRow,
+        branch: branchName,
+        name: memberName,
+        role: newRole
+      };
+    }
+
+    // Update the role in the sheet
     roleCell.setValue(newRole);
 
     const timestamp = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
@@ -513,6 +530,22 @@ function updateMemberResponsibilityInSheet(branchName, memberName, newResp, edit
 
     const respCell = sheet.getRange(targetSheetRow, respCol + 1);
     const oldResp = String(respCell.getValue() || '').trim();
+
+    // If responsibility is unchanged, no update or logging is needed
+    const oldRespNorm = oldResp.replace(/\s+/g, ' ').trim().toLowerCase();
+    const newRespNorm = String(newResp || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    if (oldRespNorm === newRespNorm) {
+      return {
+        status: 'success',
+        noChange: true,
+        message: 'Responsibility is already set to this value. No update needed.',
+        row: targetSheetRow,
+        branch: branchName,
+        name: memberName,
+        responsibility: newResp
+      };
+    }
+
     const roleVal = String(data[targetSheetRow - 1][roleCol] || '').trim();
     const timestamp = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
     const cleanEmail = String(editorEmail || '').trim() || 'Unknown';

@@ -2370,6 +2370,7 @@
                             <input type="hidden" id="roleModalBranchInput" value="" />
                             <input type="hidden" id="roleModalNameInput" value="" />
                             <input type="hidden" id="roleModalRowInput" value="" />
+                            <input type="hidden" id="roleModalOriginalRoleInput" value="" />
 
                             <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px 14px; margin-bottom:16px;">
                                 <div style="font-size:0.75rem; font-weight:700; color:#64748b; text-transform:uppercase;">Member Name:</div>
@@ -6525,6 +6526,8 @@
             branchInput.value = branchName;
             nameInput.value = memberName;
             rowInput.value = row || '';
+            const origRoleInput = document.getElementById('roleModalOriginalRoleInput');
+            if (origRoleInput) origRoleInput.value = currentRole || '';
             subEl.textContent = `Branch: ${branchName}`;
             nameEl.textContent = memberName;
             badgeEl.textContent = currentRole;
@@ -6555,10 +6558,20 @@
             const memberName = document.getElementById('roleModalNameInput').value.trim();
             const row = document.getElementById('roleModalRowInput').value.trim();
             const newRole = document.getElementById('roleModalNewRoleSelect').value.trim();
+            const originalRole = (document.getElementById('roleModalOriginalRoleInput')?.value || '').trim();
             const statusEl = document.getElementById('roleModalStatus');
             const saveBtn = document.getElementById('btnSaveMemberRole');
 
             if (!branchName || !memberName || !newRole) return;
+
+            // Check if previous and current role are the same
+            const origUpper = originalRole.toUpperCase().replace(/[^A-Z]/g, '');
+            const newUpper = newRole.toUpperCase().replace(/[^A-Z]/g, '');
+            if (origUpper === newUpper || (originalRole && originalRole.toLowerCase() === newRole.toLowerCase())) {
+                statusEl.innerHTML = `<span style="color:#64748b; font-weight:700;">ℹ️ Role is already ${newRole}. No update needed.</span>`;
+                setTimeout(() => { closeMemberRoleModal(); }, 700);
+                return;
+            }
 
             let editorEmail = '';
             try {
