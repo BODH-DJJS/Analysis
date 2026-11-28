@@ -1689,12 +1689,13 @@
             display: inline-flex;
             align-items: center;
             gap: 4px;
-            padding: 3px 8px;
+            padding: 4px 9px;
             border-radius: 6px;
-            font-size: 0.73rem;
+            font-size: 0.74rem;
             font-weight: 700;
-            line-height: 1.25;
-            white-space: nowrap;
+            line-height: 1.3;
+            white-space: normal;
+            word-break: break-word;
         }
         #branchMembersModal .bm-resp-pill.is-coord {
             background: #f1f5f9;
@@ -6164,13 +6165,13 @@
                                             pillsHtml += `<span class="bm-resp-pill is-coord" title="Team Coordination (Fixed for Head)">🎯 Team Coordination</span>`;
                                         }
                                         if (hasCat1) {
-                                            pillsHtml += `<span class="bm-resp-pill is-cat1" title="Category 1 PR, Speaking & Counselling">📢 Category 1</span>`;
+                                            pillsHtml += `<span class="bm-resp-pill is-cat1" title="Category 1: PR, Speaking & Counselling">📢 Category 1: PR, Speaking & Counselling</span>`;
                                         }
                                         if (hasCat2) {
-                                            pillsHtml += `<span class="bm-resp-pill is-cat2" title="Category 2 Reporting, Media & Other Activities">📊 Category 2</span>`;
+                                            pillsHtml += `<span class="bm-resp-pill is-cat2" title="Category 2: Reporting, Media & Other Activities">📊 Category 2: Reporting, Media & Other Activities</span>`;
                                         }
                                         if (hasCat3) {
-                                            pillsHtml += `<span class="bm-resp-pill is-cat3" title="Category 3 Photo/Video & Editing">📸 Category 3</span>`;
+                                            pillsHtml += `<span class="bm-resp-pill is-cat3" title="Category 3: Photo/Video & Editing">📸 Category 3: Photo/Video & Editing</span>`;
                                         }
 
                                         if (!isHead && !hasCat1 && !hasCat2 && !hasCat3) {
