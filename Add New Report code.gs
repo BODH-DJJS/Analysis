@@ -204,7 +204,7 @@ function submitReport(formData) {
               var fNameLower = String(f.getName() || '').toLowerCase();
               var fMime = String(f.getMimeType() || '').toLowerCase();
               var isArchive = /\.(zip|rar|7z|tar|gz)$/i.test(fNameLower) || fMime.indexOf('zip') > -1 || fMime.indexOf('rar') > -1 || fMime.indexOf('7z') > -1;
-              if (fName === 'Photos' && isArchive) {
+              if (isArchive) {
                 zipFiles.push(f.getName());
               } else {
                 count++;
@@ -215,10 +215,10 @@ function submitReport(formData) {
             while(folders.hasNext()) { folders.next(); count++; }
          }
        }
+       if (zipFiles.length > 0) {
+         limitErrors.push(fName + ": ZIP/archive files are not allowed (" + zipFiles.join(', ') + "). Please remove the ZIP file and upload individual files only.");
+       }
        if (isSelected === 'Yes') {
-         if (fName === 'Photos' && zipFiles.length > 0) {
-           limitErrors.push("Photos: ZIP/archive files are not allowed (" + zipFiles.join(', ') + "). Please remove the ZIP file and upload individual photo files only.");
-         }
          if (count < min) limitErrors.push(fName + ": You must upload at least " + min + " file(s) or folder(s).");
          // Note: Max limits (40 for photos, 15 for videos) cannot be enforced by blocking submission 
          // because users on Shared Drives cannot delete files if they accidentally upload too many!
