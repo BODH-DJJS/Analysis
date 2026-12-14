@@ -3301,27 +3301,33 @@
         }
 
         function getBeneficiaryCount(record) {
-            // Use "Beneficiaries" field if > 0; otherwise fall back to summing individual categories (including बच्चे Children)
-            const value = record['Beneficiaries'] || '0';
-            let parsed = 0;
-            if (value && typeof value === 'string' && value.toUpperCase() !== 'NA' && value.toUpperCase() !== 'N/A') {
-                parsed = parseInt(String(value).replace(/[^0-9]/g, ''), 10) || 0;
-            } else if (typeof value === 'number') {
-                parsed = value;
-            }
-            if (parsed > 0) return parsed;
+            const parseNum = (val) => {
+                if (val === undefined || val === null || val === '') return 0;
+                if (typeof val === 'string' && (val.toUpperCase() === 'NA' || val.toUpperCase() === 'N/A')) return 0;
+                const n = parseInt(String(val).replace(/[^0-9]/g, ''), 10);
+                return isNaN(n) ? 0 : n;
+            };
 
-            // Fallback: sum individual categories if Beneficiaries is 0 or empty
-            const catKeys = ['Men', 'Women', 'Male', 'Female', 'Students', 'Teachers', 'Children', 'बच्चे Children', 'बच्चे'];
-            let sum = 0;
-            catKeys.forEach(k => {
-                const v = record[k];
-                if (v !== undefined && v !== null && v !== '') {
-                    const n = parseInt(String(v).replace(/[^0-9]/g, ''), 10);
-                    if (!isNaN(n)) sum += n;
+            const firstNonZero = (keys) => {
+                for (const k of keys) {
+                    const n = parseNum(record[k]);
+                    if (n > 0) return n;
                 }
-            });
-            return sum;
+                return 0;
+            };
+
+            // Always sum Male/Men + Female/Women + Students + Teachers + Children/बच्चे Children
+            const male = firstNonZero(['Men', 'Men ', 'Male', 'Male ']);
+            const female = firstNonZero(['Women', 'Women ', 'Female', 'Female ']);
+            const students = firstNonZero(['Students', 'Students ']);
+            const teachers = firstNonZero(['Teachers', 'Teachers ']);
+            const children = firstNonZero(['Children', 'Children ', 'बच्चे Children', 'बच्चे']);
+
+            const categorySum = male + female + students + teachers + children;
+            if (categorySum > 0) return categorySum;
+
+            // Fallback to "Beneficiaries" column only if individual categories are all 0
+            return parseNum(record['Beneficiaries']);
         }
 
         function getCategoryValue(record, category) {
