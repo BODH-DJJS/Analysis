@@ -1907,12 +1907,12 @@
             <table id="dataTable">
                 <thead>
                     <tr>
-                        <th>Date</th>
-                        <th>State</th>
-                        <th>Branch</th>
-                        <th>Venue/Address</th>
-                        <th>Beneficiaries</th>
-                        <th>Program Type</th>
+                        <th onclick="sortMainTable('date')" style="cursor:pointer; user-select:none;" title="Sort by Date">Date <span id="sortIcon_date">▼</span></th>
+                        <th onclick="sortMainTable('state')" style="cursor:pointer; user-select:none;" title="Sort by State">State <span id="sortIcon_state">⇅</span></th>
+                        <th onclick="sortMainTable('branch')" style="cursor:pointer; user-select:none;" title="Sort by Branch">Branch <span id="sortIcon_branch">⇅</span></th>
+                        <th onclick="sortMainTable('venue')" style="cursor:pointer; user-select:none;" title="Sort by Venue/Address">Venue/Address <span id="sortIcon_venue">⇅</span></th>
+                        <th onclick="sortMainTable('beneficiaries')" style="cursor:pointer; user-select:none;" title="Sort by Beneficiaries">Beneficiaries <span id="sortIcon_beneficiaries">⇅</span></th>
+                        <th onclick="sortMainTable('programType')" style="cursor:pointer; user-select:none;" title="Sort by Program Type">Program Type <span id="sortIcon_programType">⇅</span></th>
                         <th>Action</th>
                         <th>Edit / Upload</th>
                     </tr>
@@ -3301,15 +3301,27 @@
         }
 
         function getBeneficiaryCount(record) {
-            // Use ONLY "Beneficiaries" field
+            // Use "Beneficiaries" field if > 0; otherwise fall back to summing individual categories (including बच्चे Children)
             const value = record['Beneficiaries'] || '0';
-            
-            // Handle various formats: numbers, strings, "NA", empty, etc.
-            if (!value || value === '' || value === null || value === undefined) return 0;
-            if (typeof value === 'string' && (value.toUpperCase() === 'NA' || value.toUpperCase() === 'N/A')) return 0;
-            
-            const parsed = parseInt(String(value).replace(/[^0-9]/g, ''));
-            return isNaN(parsed) ? 0 : parsed;
+            let parsed = 0;
+            if (value && typeof value === 'string' && value.toUpperCase() !== 'NA' && value.toUpperCase() !== 'N/A') {
+                parsed = parseInt(String(value).replace(/[^0-9]/g, ''), 10) || 0;
+            } else if (typeof value === 'number') {
+                parsed = value;
+            }
+            if (parsed > 0) return parsed;
+
+            // Fallback: sum individual categories if Beneficiaries is 0 or empty
+            const catKeys = ['Men', 'Women', 'Male', 'Female', 'Students', 'Teachers', 'Children', 'बच्चे Children', 'बच्चे'];
+            let sum = 0;
+            catKeys.forEach(k => {
+                const v = record[k];
+                if (v !== undefined && v !== null && v !== '') {
+                    const n = parseInt(String(v).replace(/[^0-9]/g, ''), 10);
+                    if (!isNaN(n)) sum += n;
+                }
+            });
+            return sum;
         }
 
         function getCategoryValue(record, category) {
@@ -3319,6 +3331,9 @@
                 category + ' ',     // e.g., "Men "
                 category.trim(),    // trimmed version
             ];
+            if (category === 'Children') {
+                variations.push('बच्चे Children', 'बच्चे');
+            }
             
             let value = null;
             for (let variant of variations) {
@@ -3944,16 +3959,49 @@
         // Table pagination configuration
         let tableCurrentPage = 1;
         const TABLE_PAGE_SIZE = 100;
+        let tableSortCol = 'date';
+        let tableSortDir = 'desc';
+
+        function sortMainTable(col) {
+            if (tableSortCol === col) {
+                tableSortDir = (tableSortDir === 'asc') ? 'desc' : 'asc';
+            } else {
+                tableSortCol = col;
+                tableSortDir = (col === 'date' || col === 'beneficiaries') ? 'desc' : 'asc';
+            }
+            const cols = ['date', 'state', 'branch', 'venue', 'beneficiaries', 'programType'];
+            cols.forEach(c => {
+                const el = document.getElementById('sortIcon_' + c);
+                if (el) {
+                    el.textContent = (c === tableSortCol) ? (tableSortDir === 'asc' ? '▲' : '▼') : '⇅';
+                }
+            });
+            tableCurrentPage = 1;
+            updateTable();
+        }
 
         function updateTable() {
             const tableBody = document.getElementById('tableBody');
             if (!tableBody) return;
             
-            // Sort data by date in descending order (newest first)
+            const dir = (tableSortDir === 'asc') ? 1 : -1;
             const sortedData = [...filteredData].sort((a, b) => {
-                const dateA = parseDate(a['Full Date'] || a.Date);
-                const dateB = parseDate(b['Full Date'] || b.Date);
-                return dateB - dateA; // Descending order
+                if (tableSortCol === 'date') {
+                    const dateA = parseDate(a['Full Date'] || a.Date);
+                    const dateB = parseDate(b['Full Date'] || b.Date);
+                    return (dateA - dateB) * dir;
+                } else if (tableSortCol === 'beneficiaries') {
+                    return (getBeneficiaryCount(a) - getBeneficiaryCount(b)) * dir;
+                } else {
+                    const getVal = (r) => {
+                        if (tableSortCol === 'state') return String(r.State || '').toLowerCase();
+                        if (tableSortCol === 'branch') return String(r.Branch || '').toLowerCase();
+                        if (tableSortCol === 'venue') return String(r.Venue || '').toLowerCase();
+                        if (tableSortCol === 'programType') return String(r['Type of Program'] || '').toLowerCase();
+                        return '';
+                    };
+                    return getVal(a).localeCompare(getVal(b)) * dir;
+                }
             });
 
             const totalRecords = sortedData.length;
