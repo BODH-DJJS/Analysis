@@ -57,31 +57,55 @@ function getPathToDateFolder(formData) {
   var yearFolder = getOrCreateFolder(branchFolder, year);
   var monthFolder = getOrCreateFolder(yearFolder, monthName);
   
-  // Smart Venue Collision Logic
-  var folders = monthFolder.getFoldersByName(baseName);
-  var targetFolder = null;
-  
-  if (folders.hasNext()) {
-    var firstFolder = folders.next();
-    var desc = firstFolder.getDescription();
-    
-    if (!desc) {
-      // Claim legacy un-described folder
-      firstFolder.setDescription(safeVenue);
-      targetFolder = firstFolder;
-    } else if (desc === safeVenue) {
-      // Belongs to this venue
-      targetFolder = firstFolder;
-    } else {
-      // Belongs to a different venue! Create suffixed folder.
-      var suffixedName = baseName + ' ' + safeVenue;
+  // Smart Venue Collision + Auto-Numbering Logic
+  function resolveAvailableFolder(candidateBaseName) {
+    var iter = monthFolder.getFoldersByName(candidateBaseName);
+    if (!iter.hasNext()) {
+      var created = monthFolder.createFolder(candidateBaseName);
+      created.setDescription(safeVenue);
+      return created;
+    }
+    var f = iter.next();
+    var dsc = String(f.getDescription() || '').trim();
+    if (!dsc) {
+      f.setDescription(safeVenue);
+      return f;
+    }
+    if (dsc === safeVenue) {
+      return f; // Active unsubmitted session for this venue
+    }
+    if (dsc === safeVenue + ' [SUBMITTED]') {
+      // Already submitted for this date + venue -> find/create (2), (3), ...
+      var num = 2;
+      while (num < 100) {
+        var nextName = candidateBaseName + ' (' + num + ')';
+        var nextIter = monthFolder.getFoldersByName(nextName);
+        if (!nextIter.hasNext()) {
+          var nf = monthFolder.createFolder(nextName);
+          nf.setDescription(safeVenue);
+          return nf;
+        }
+        var existingNext = nextIter.next();
+        var nextDsc = String(existingNext.getDescription() || '').trim();
+        if (!nextDsc || nextDsc === safeVenue) {
+          if (!nextDsc) existingNext.setDescription(safeVenue);
+          return existingNext;
+        }
+        num++;
+      }
+    }
+    return null; // Belongs to a different venue
+  }
+
+  var targetFolder = resolveAvailableFolder(baseName);
+  if (!targetFolder) {
+    // Belongs to a different venue -> use date + venue (and auto-number if needed)
+    var suffixedName = baseName + ' ' + safeVenue;
+    targetFolder = resolveAvailableFolder(suffixedName);
+    if (!targetFolder) {
       targetFolder = getOrCreateFolder(monthFolder, suffixedName);
       targetFolder.setDescription(safeVenue);
     }
-  } else {
-    // 1st event of the day!
-    targetFolder = monthFolder.createFolder(baseName);
-    targetFolder.setDescription(safeVenue);
   }
   
   return targetFolder;
@@ -132,6 +156,11 @@ function finalizeFolderStructure(formData) {
         var newDoc = DocumentApp.create(docNames[i]);
         DriveApp.getFileById(newDoc.getId()).moveTo(dateFolder);
       }
+    }
+    // Mark folder as submitted so subsequent reports on same date + venue get (2), (3), etc.
+    var curDesc = String(dateFolder.getDescription() || '').trim();
+    if (curDesc.indexOf('[SUBMITTED]') === -1) {
+      dateFolder.setDescription((curDesc ? curDesc + ' ' : '') + '[SUBMITTED]');
     }
     return dateFolder.getUrl();
   } catch (e) {
