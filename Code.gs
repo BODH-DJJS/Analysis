@@ -892,6 +892,14 @@ function doPost(e) {
         .setMimeType(ContentService.MimeType.JSON);
     }
 
+    // Support submitPublicConnectForm via POST
+    if (formData && formData.action === 'submitPublicConnectForm') {
+      const resultObj = savePublicConnectEntry(formData);
+      return ContentService
+        .createTextOutput(JSON.stringify(resultObj))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
     // Support saveBranchRemark via POST
     if (formData && formData.action === 'saveBranchRemark') {
       const branchName = (formData.branch || '').trim();
@@ -1480,5 +1488,60 @@ function submitReport(formData) {
     return { success: true };
   } catch(e) {
     return { error: e.message };
+  }
+}
+
+
+/**
+ * Saves public QR connect form submissions (Individual / Organization)
+ * to the "Program Connect & Volunteers" sheet tab.
+ */
+function savePublicConnectEntry(formData) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheetName = 'Program Connect & Volunteers';
+    let sheet = ss.getSheetByName(sheetName);
+    if (!sheet) {
+      sheet = ss.insertSheet(sheetName);
+      const headers = [
+        'Timestamp',
+        'Type (Individual / Organization)',
+        'Organization / School Name',
+        'Instagram Handle',
+        'Date of Program',
+        'Full Name',
+        'Phone / WhatsApp',
+        'Email',
+        'City',
+        'State',
+        'Interests'
+      ];
+      sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+      const hRange = sheet.getRange(1, 1, 1, headers.length);
+      hRange.setFontWeight('bold');
+      hRange.setBackground('#4338ca');
+      hRange.setFontColor('#ffffff');
+      sheet.setFrozenRows(1);
+    }
+
+    const timestamp = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+    sheet.appendRow([
+      timestamp,
+      formData.participantType || 'Individual',
+      formData.orgName || '',
+      formData.instaHandle || '',
+      formData.programDate || '',
+      formData.fullName || '',
+      formData.phone || '',
+      formData.email || '',
+      formData.city || '',
+      formData.state || '',
+      formData.interests || ''
+    ]);
+
+    return { status: 'success', message: 'Saved successfully' };
+  } catch (err) {
+    console.error('Error in savePublicConnectEntry:', err);
+    return { status: 'error', message: err.message };
   }
 }

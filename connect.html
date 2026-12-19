@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BODH Connect — Volunteer & Program Photos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #3730a3;
+            --accent: #f97316;
+            --teal: #0d9488;
+            --bg-grad: linear-gradient(135deg, #0f172a 0%, #1e1b4b 45%, #312e81 100%);
+            --card-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-grad);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 14px 40px;
+            color: #0f172a;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* 3D Floating Background Orbs */
+        .bg-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(70px);
+            opacity: 0.45;
+            z-index: 0;
+            pointer-events: none;
+            animation: floatOrb 12s ease-in-out infinite alternate;
+        }
+        .orb-1 { width: 340px; height: 340px; background: #6366f1; top: -80px; left: -80px; }
+        .orb-2 { width: 300px; height: 300px; background: #f97316; bottom: -60px; right: -60px; animation-delay: -4s; }
+        .orb-3 { width: 220px; height: 220px; background: #14b8a6; top: 45%; left: 60%; animation-delay: -8s; }
+
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(25px, -25px) scale(1.08); }
+        }
+
+        /* 3D Card Container */
+        .form-shell {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 540px;
+            perspective: 1200px;
+        }
+
+        .card-3d {
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(18px);
+            border-radius: 24px;
+            box-shadow:
+                0 30px 60px -15px rgba(15, 23, 42, 0.55),
+                0 10px 20px -5px rgba(79, 70, 229, 0.25),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            overflow: hidden;
+            transform-style: preserve-3d;
+            transition: transform 0.35s ease, box-shadow 0.35s ease;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        /* Header Banner */
+        .hero-header {
+            background: linear-gradient(135deg, #4338ca 0%, #6366f1 55%, #f97316 100%);
+            padding: 28px 26px 24px;
+            color: #ffffff;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 6px 20px rgba(67, 56, 202, 0.3);
+        }
+
+        .brand-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            backdrop-filter: blur(6px);
+        }
+
+        .hero-header h1 {
+            font-size: 1.55rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 6px;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .hero-header p {
+            font-size: 0.88rem;
+            color: rgba(255, 255, 255, 0.92);
+            line-height: 1.45;
+        }
+
+        /* Form Body */
+        .form-body {
+            padding: 24px 24px 26px;
+        }
+
+        .field-group {
+            margin-bottom: 16px;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+
+        .req { color: #ef4444; }
+
+        .input-3d, .select-3d {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            font-size: 0.92rem;
+            font-family: inherit;
+            font-weight: 500;
+            color: #0f172a;
+            background: #f8fafc;
+            box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.04);
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        .input-3d:focus, .select-3d:focus {
+            background: #ffffff;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.14), 0 4px 12px rgba(79, 70, 229, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        @media (max-width: 500px) {
+            .row-2 { grid-template-columns: 1fr; }
+            .form-body { padding: 20px 18px 22px; }
+        }
+
+        /* Organization Section Box */
+        .org-box {
+            display: none;
+            background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%);
+            border: 1.5px solid #c7d2fe;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 18px;
+            box-shadow: 0 8px 20px -6px rgba(79, 70, 229, 0.15);
+            animation: slideDown 0.25s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .org-box-title {
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: #3730a3;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Interest Pills */
+        .interest-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .interest-chip {
+            position: relative;
+        }
+
+        .interest-chip input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .interest-chip label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 13px;
+            border-radius: 999px;
+            border: 1.5px solid #cbd5e1;
+            background: #ffffff;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            box-shadow: 0 2px 5px rgba(15, 23, 42, 0.05);
+            user-select: none;
+        }
+
+        .interest-chip input:checked + label {
+            background: linear-gradient(135deg, #4f46e5, #4338ca);
+            color: #ffffff;
+            border-color: #4338ca;
+            box-shadow: 0 6px 14px rgba(79, 70, 229, 0.3);
+            transform: translateY(-1px);
+        }
+
+        /* 3D Submit Button */
+        .btn-submit-3d {
+            width: 100%;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 800;
+            font-family: inherit;
+            cursor: pointer;
+            box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.5), 0 4px 0 #312e81;
+            transition: all 0.18s ease;
+            margin-top: 8px;
+        }
+
+        .btn-submit-3d:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 28px -5px rgba(79, 70, 229, 0.6), 0 6px 0 #312e81;
+        }
+
+        .btn-submit-3d:active {
+            transform: translateY(2px);
+            box-shadow: 0 4px 12px -2px rgba(79, 70, 229, 0.5), 0 2px 0 #312e81;
+        }
+
+        .btn-submit-3d:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Instagram Banner */
+        .insta-card {
+            margin-top: 18px;
+            padding: 14px 16px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #fdf2f8 0%, #fff7ed 100%);
+            border: 1.5px solid #fbcfe8;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .insta-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #e1306c, #f77737);
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 0.82rem;
+            font-weight: 800;
+            box-shadow: 0 4px 12px rgba(225, 48, 108, 0.3);
+            transition: transform 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .insta-btn:hover { transform: translateY(-1px); }
+
+        /* Success Screen */
+        .success-screen {
+            display: none;
+            text-align: center;
+            padding: 36px 24px;
+            animation: slideDown 0.3s ease;
+        }
+
+        .success-icon {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #ffffff;
+            font-size: 2rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+            box-shadow: 0 12px 24px rgba(16, 185, 129, 0.35);
+        }
+
+        .qr-footer-link {
+            margin-top: 16px;
+            text-align: center;
+        }
+
+        .qr-footer-btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #e2e8f0;
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            backdrop-filter: blur(6px);
+        }
+
+        .qr-footer-btn:hover { background: rgba(255, 255, 255, 0.25); color: #fff; }
+
+        /* QR Modal */
+        .qr-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(6px);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .qr-modal-box {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 24px;
+            max-width: 360px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+
+    <div class="form-shell">
+        <div class="card-3d">
+            <div class="hero-header">
+                <div class="brand-pill">✨ BODH • DJJS Drug Abuse Eradication</div>
+                <h1>Connect &amp; Volunteer With Us</h1>
+                <p>Join our initiative, access program photos, or collaborate with BODH on Instagram.</p>
+            </div>
+
+            <div class="form-body" id="formContainer">
+                <form id="connectForm" onsubmit="submitConnectForm(event)">
+                    <!-- Individual or Organization -->
+                    <div class="field-group">
+                        <label class="field-label" for="participantType">I am registering as <span class="req">*</span></label>
+                        <select id="participantType" class="select-3d" required onchange="toggleOrgFields()">
+                            <option value="Individual">👤 Individual (Student / Youth / Citizen)</option>
+                            <option value="Organization">🏢 Organization / School / Corporate</option>
+                        </select>
+                    </div>
+
+                    <!-- Organization Specific Fields -->
+                    <div class="org-box" id="orgFieldsBox">
+                        <div class="org-box-title">🏢 Organization &amp; Program Details (For Photo Collab)</div>
+                        <div class="field-group">
+                            <label class="field-label" for="orgName">Organization / School / Corporate Name <span class="req">*</span></label>
+                            <input type="text" id="orgName" class="input-3d" placeholder="e.g., Delhi Public School / ABC Corp" />
+                        </div>
+                        <div class="row-2">
+                            <div class="field-group" style="margin-bottom:0;">
+                                <label class="field-label" for="instaHandle">Instagram Handle <span class="req">*</span></label>
+                                <input type="text" id="instaHandle" class="input-3d" placeholder="e.g., @your_org_handle" />
+                            </div>
+                            <div class="field-group" style="margin-bottom:0;">
+                                <label class="field-label" for="programDate">Date of Program <span class="req">*</span></label>
+                                <input type="date" id="programDate" class="input-3d" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Common Fields -->
+                    <div class="field-group">
+                        <label class="field-label" for="fullName">Full Name <span class="req">*</span></label>
+                        <input type="text" id="fullName" class="input-3d" placeholder="Enter your full name" required />
+                    </div>
+
+                    <div class="row-2">
+                        <div class="field-group">
+                            <label class="field-label" for="phone">Phone / WhatsApp No. <span class="req">*</span></label>
+                            <input type="tel" id="phone" class="input-3d" placeholder="10-digit mobile number" pattern="[0-9]{10}" maxlength="10" required />
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label" for="email">Email Address <span class="req">*</span></label>
+                            <input type="email" id="email" class="input-3d" placeholder="you@example.com" required />
+                        </div>
+                    </div>
+
+                    <div class="row-2">
+                        <div class="field-group">
+                            <label class="field-label" for="city">City <span class="req">*</span></label>
+                            <input type="text" id="city" class="input-3d" placeholder="e.g., New Delhi" required />
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label" for="state">State <span class="req">*</span></label>
+                            <select id="state" class="select-3d" required>
+                                <option value="">-- Select State --</option>
+                                <option value="Andhra Pradesh">Andhra Pradesh</option>
+                                <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+                                <option value="Assam">Assam</option>
+                                <option value="Bihar">Bihar</option>
+                                <option value="Chandigarh">Chandigarh</option>
+                                <option value="Chhattisgarh">Chhattisgarh</option>
+                                <option value="Delhi">Delhi</option>
+                                <option value="Goa">Goa</option>
+                                <option value="Gujarat">Gujarat</option>
+                                <option value="Haryana">Haryana</option>
+                                <option value="Himachal Pradesh">Himachal Pradesh</option>
+                                <option value="Jammu & Kashmir">Jammu &amp; Kashmir</option>
+                                <option value="Jharkhand">Jharkhand</option>
+                                <option value="Karnataka">Karnataka</option>
+                                <option value="Kerala">Kerala</option>
+                                <option value="Madhya Pradesh">Madhya Pradesh</option>
+                                <option value="Maharashtra">Maharashtra</option>
+                                <option value="Manipur">Manipur</option>
+                                <option value="Meghalaya">Meghalaya</option>
+                                <option value="Mizoram">Mizoram</option>
+                                <option value="Nagaland">Nagaland</option>
+                                <option value="Odisha">Odisha</option>
+                                <option value="Punjab">Punjab</option>
+                                <option value="Rajasthan">Rajasthan</option>
+                                <option value="Sikkim">Sikkim</option>
+                                <option value="Tamil Nadu">Tamil Nadu</option>
+                                <option value="Telangana">Telangana</option>
+                                <option value="Tripura">Tripura</option>
+                                <option value="Uttar Pradesh">Uttar Pradesh</option>
+                                <option value="Uttarakhand">Uttarakhand</option>
+                                <option value="West Bengal">West Bengal</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Interest -->
+                    <div class="field-group">
+                        <label class="field-label">Area of Interest <span class="req">*</span></label>
+                        <div class="interest-grid">
+                            <div class="interest-chip">
+                                <input type="checkbox" id="intVol" value="Volunteering with BODH" checked>
+                                <label for="intVol">🙋 Volunteering</label>
+                            </div>
+                            <div class="interest-chip">
+                                <input type="checkbox" id="intPhotos" value="Program Photos & Updates">
+                                <label for="intPhotos">📸 Program Photos</label>
+                            </div>
+                            <div class="interest-chip">
+                                <input type="checkbox" id="intCollab" value="Instagram Collab / Host Session">
+                                <label for="intCollab">🤝 Host / Collab</label>
+                            </div>
+                            <div class="interest-chip">
+                                <input type="checkbox" id="intMedia" value="Media & Awareness">
+                                <label for="intMedia">📢 Awareness &amp; Media</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="formStatus" style="font-size:0.84rem; font-weight:700; margin-bottom:10px; min-height:18px;"></div>
+
+                    <button type="submit" id="submitBtn" class="btn-submit-3d">
+                        🚀 Submit &amp; Connect
+                    </button>
+                </form>
+
+                <!-- Instagram Follow Strip -->
+                <div class="insta-card">
+                    <div style="min-width:0;">
+                        <div style="font-size:0.84rem; font-weight:800; color:#9d174d;">Follow BODH on Instagram</div>
+                        <div style="font-size:0.75rem; color:#be185d;">See program highlights, reels &amp; updates</div>
+                    </div>
+                    <a href="https://www.instagram.com/bodh.djjs/" target="_blank" class="insta-btn">
+                        📸 @bodh.djjs
+                    </a>
+                </div>
+            </div>
+
+            <!-- Success Screen -->
+            <div class="success-screen" id="successScreen">
+                <div class="success-icon">✓</div>
+                <h2 style="font-size:1.4rem; font-weight:800; color:#0f172a; margin-bottom:8px;">Thank You for Connecting!</h2>
+                <p style="font-size:0.9rem; color:#475569; line-height:1.5; margin-bottom:22px;">
+                    Your details have been saved. Our BODH team will reach out to you soon!
+                </p>
+
+                <div style="background:linear-gradient(135deg, #fdf2f8 0%, #fff7ed 100%); border:1.5px solid #fbcfe8; border-radius:16px; padding:18px; margin-bottom:20px;">
+                    <div style="font-size:0.95rem; font-weight:800; color:#9d174d; margin-bottom:6px;">
+                        📸 Want to see your program photos?
+                    </div>
+                    <p style="font-size:0.82rem; color:#be185d; margin-bottom:14px;">
+                        Follow <strong>@bodh.djjs</strong> on Instagram for program photos, reels, and collaboration tags!
+                    </p>
+                    <a href="https://www.instagram.com/bodh.djjs/" target="_blank" class="insta-btn" style="padding:10px 22px; font-size:0.92rem;">
+                        Follow @bodh.djjs on Instagram →
+                    </a>
+                </div>
+
+                <button type="button" onclick="resetConnectForm()" style="background:#f1f5f9; border:1px solid #cbd5e1; color:#334155; padding:9px 18px; border-radius:10px; font-weight:700; font-size:0.84rem; cursor:pointer;">
+                    Submit Another Response
+                </button>
+            </div>
+        </div>
+
+        <div class="qr-footer-link">
+            <button type="button" class="qr-footer-btn" onclick="openQrModal()">📲 Show / Print Form QR Code</button>
+        </div>
+    </div>
+
+    <!-- QR Code Modal -->
+    <div class="qr-modal" id="qrModal" onclick="if(event.target===this) closeQrModal()">
+        <div class="qr-modal-box">
+            <h3 style="font-size:1.1rem; font-weight:800; color:#0f172a; margin-bottom:6px;">Scan to Connect with BODH</h3>
+            <p style="font-size:0.8rem; color:#64748b; margin-bottom:14px;">Anyone can scan this QR code without portal login</p>
+            <img id="qrImage" src="" alt="QR Code" style="width:220px; height:220px; border-radius:12px; border:1px solid #e2e8f0; margin-bottom:14px;" />
+            <div style="display:flex; gap:10px; justify-content:center;">
+                <button type="button" onclick="window.print()" style="padding:8px 16px; background:#4f46e5; color:#fff; border:none; border-radius:8px; font-weight:700; cursor:pointer;">🖨️ Print</button>
+                <button type="button" onclick="closeQrModal()" style="padding:8px 16px; background:#e2e8f0; color:#334155; border:none; border-radius:8px; font-weight:700; cursor:pointer;">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Uses the same Volunteer/Tracker Apps Script Web App URL
+        const CONNECT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbytrnrDsnh6MZp2qEaDmdTOVhlkaM9hDGu4g3Qz-oDp2MHicyCzT3P5ZZRxNGJbUtRc/exec';
+
+        function toggleOrgFields() {
+            const type = document.getElementById('participantType').value;
+            const box = document.getElementById('orgFieldsBox');
+            const orgName = document.getElementById('orgName');
+            const instaHandle = document.getElementById('instaHandle');
+            const programDate = document.getElementById('programDate');
+
+            if (type === 'Organization') {
+                box.style.display = 'block';
+                orgName.required = true;
+                instaHandle.required = true;
+                programDate.required = true;
+            } else {
+                box.style.display = 'none';
+                orgName.required = false;
+                instaHandle.required = false;
+                programDate.required = false;
+            }
+        }
+
+        async function submitConnectForm(e) {
+            e.preventDefault();
+            const statusEl = document.getElementById('formStatus');
+            const btn = document.getElementById('submitBtn');
+
+            const interests = Array.from(document.querySelectorAll('.interest-chip input:checked')).map(cb => cb.value);
+            if (interests.length === 0) {
+                statusEl.innerHTML = '<span style="color:#dc2626;">⚠️ Please select at least one Area of Interest.</span>';
+                return;
+            }
+
+            const payload = {
+                action: 'submitPublicConnectForm',
+                participantType: document.getElementById('participantType').value,
+                orgName: document.getElementById('orgName').value.trim(),
+                instaHandle: document.getElementById('instaHandle').value.trim(),
+                programDate: document.getElementById('programDate').value,
+                fullName: document.getElementById('fullName').value.trim(),
+                phone: document.getElementById('phone').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                city: document.getElementById('city').value.trim(),
+                state: document.getElementById('state').value,
+                interests: interests.join(', ')
+            };
+
+            btn.disabled = true;
+            btn.textContent = '⏳ Submitting...';
+            statusEl.innerHTML = '<span style="color:#4f46e5;">Saving your details...</span>';
+
+            try {
+                const res = await fetch(CONNECT_SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain' },
+                    body: JSON.stringify(payload)
+                });
+                const json = await res.json();
+                if (json && json.status === 'success') {
+                    document.getElementById('formContainer').style.display = 'none';
+                    document.getElementById('successScreen').style.display = 'block';
+                } else {
+                    throw new Error((json && json.message) || 'Submission failed');
+                }
+            } catch (err) {
+                statusEl.innerHTML = '<span style="color:#dc2626;">⚠️ ' + (err.message || 'Network error, please try again.') + '</span>';
+                btn.disabled = false;
+                btn.textContent = '🚀 Submit & Connect';
+            }
+        }
+
+        function resetConnectForm() {
+            document.getElementById('connectForm').reset();
+            toggleOrgFields();
+            document.getElementById('formStatus').innerHTML = '';
+            document.getElementById('submitBtn').disabled = false;
+            document.getElementById('submitBtn').textContent = '🚀 Submit & Connect';
+            document.getElementById('successScreen').style.display = 'none';
+            document.getElementById('formContainer').style.display = 'block';
+        }
+
+        function openQrModal() {
+            const url = window.location.href.split('?')[0];
+            document.getElementById('qrImage').src = 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=' + encodeURIComponent(url);
+            document.getElementById('qrModal').style.display = 'flex';
+        }
+
+        function closeQrModal() {
+            document.getElementById('qrModal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
