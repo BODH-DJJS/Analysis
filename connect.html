@@ -494,6 +494,7 @@
                                 <label for="intMedia">📢 Awareness &amp; Media</label>
                             </div>
                         </div>
+                        <input type="text" id="customInterest" class="input-3d" style="margin-top:10px;" placeholder="Other / specific interest (e.g., Youth Workshop, Counseling, Street Play...)" />
                     </div>
 
                     <div id="formStatus" style="font-size:0.84rem; font-weight:700; margin-bottom:10px; min-height:18px;"></div>
@@ -551,7 +552,12 @@
         <div class="qr-modal-box">
             <h3 style="font-size:1.1rem; font-weight:800; color:#0f172a; margin-bottom:6px;">Scan to Connect with BODH</h3>
             <p style="font-size:0.8rem; color:#64748b; margin-bottom:14px;">Anyone can scan this QR code without portal login</p>
-            <img id="qrImage" src="" alt="QR Code" style="width:220px; height:220px; border-radius:12px; border:1px solid #e2e8f0; margin-bottom:14px;" />
+            <div style="position:relative; display:inline-block; margin-bottom:14px;">
+                <img id="qrImage" src="" alt="QR Code" style="width:220px; height:220px; border-radius:12px; border:1px solid #e2e8f0; display:block;" />
+                <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); background:linear-gradient(135deg,#4338ca,#f97316); color:#fff; font-weight:800; font-size:0.82rem; letter-spacing:0.08em; padding:5px 10px; border-radius:8px; border:3px solid #ffffff; box-shadow:0 4px 10px rgba(0,0,0,0.22); pointer-events:none;">
+                    BODH
+                </div>
+            </div>
             <div style="display:flex; gap:10px; justify-content:center;">
                 <button type="button" onclick="window.print()" style="padding:8px 16px; background:#4f46e5; color:#fff; border:none; border-radius:8px; font-weight:700; cursor:pointer;">🖨️ Print</button>
                 <button type="button" onclick="closeQrModal()" style="padding:8px 16px; background:#e2e8f0; color:#334155; border:none; border-radius:8px; font-weight:700; cursor:pointer;">Close</button>
@@ -589,8 +595,10 @@
             const btn = document.getElementById('submitBtn');
 
             const interests = Array.from(document.querySelectorAll('.interest-chip input:checked')).map(cb => cb.value);
+            const customInt = document.getElementById('customInterest').value.trim();
+            if (customInt) interests.push(customInt);
             if (interests.length === 0) {
-                statusEl.innerHTML = '<span style="color:#dc2626;">⚠️ Please select at least one Area of Interest.</span>';
+                statusEl.innerHTML = '<span style="color:#dc2626;">⚠️ Please select or write at least one Area of Interest.</span>';
                 return;
             }
 
@@ -644,7 +652,7 @@
 
         function openQrModal() {
             const url = window.location.href.split('?')[0];
-            document.getElementById('qrImage').src = 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=' + encodeURIComponent(url);
+            document.getElementById('qrImage').src = 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&ecc=H&data=' + encodeURIComponent(url);
             document.getElementById('qrModal').style.display = 'flex';
         }
 
