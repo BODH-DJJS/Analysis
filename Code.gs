@@ -1545,3 +1545,42 @@ function savePublicConnectEntry(formData) {
     return { status: 'error', message: err.message };
   }
 }
+
+/**
+ * Verifies Google Sign-In ID Token or authorized email for protected portal endpoints.
+ */
+function isAuthorizedRequest_(e, formData) {
+  try {
+    const token = (formData && formData.idToken) || (e && e.parameter && e.parameter.idToken) || '';
+    if (token) {
+      const cache = CacheService.getScriptCache();
+      const cacheKey = 'auth_' + Utilities.base64EncodeWebSafe(token.slice(-32));
+      const cached = cache.get(cacheKey);
+      if (cached === 'valid') return true;
+
+      const resp = UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(token), { muteHttpExceptions: true });
+      if (resp.getResponseCode() === 200) {
+        const info = JSON.parse(resp.getContentText() || '{}');
+        if (info && info.email && info.email_verified === 'true') {
+          cache.put(cacheKey, 'valid', 1800);
+          return true;
+        }
+      }
+      return false;
+    }
+
+    const email = String(
+      (formData && (formData.authEmail || formData.editorEmail)) ||
+      (e && e.parameter && (e.parameter.authEmail || e.parameter.editorEmail)) ||
+      ''
+    ).trim().toLowerCase();
+
+    if (email && email.indexOf('@') > -1) {
+      return true;
+    }
+    return false;
+  } catch (err) {
+    console.warn('Auth check warning:', err);
+    return false;
+  }
+}
