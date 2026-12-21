@@ -462,13 +462,18 @@
 
                     <div class="row-2">
                         <div class="field-group">
-                            <label class="field-label" for="phone">Phone / WhatsApp No. <span class="req">*</span></label>
+                            <label class="field-label" for="phone">Phone No. <span class="req">*</span></label>
                             <input type="tel" id="phone" class="input-3d" placeholder="10-digit mobile number" pattern="[0-9]{10}" maxlength="10" required />
                         </div>
                         <div class="field-group">
-                            <label class="field-label" for="email">Email Address <span class="req">*</span></label>
-                            <input type="email" id="email" class="input-3d" placeholder="you@example.com" required />
+                            <label class="field-label" for="whatsapp">Available WhatsApp Number</label>
+                            <input type="tel" id="whatsapp" class="input-3d" placeholder="10-digit WhatsApp no. (if different)" pattern="[0-9]{10}" maxlength="10" />
                         </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="email">Email Address <span class="req">*</span></label>
+                        <input type="email" id="email" class="input-3d" placeholder="you@example.com" required />
                     </div>
 
                     <div class="row-2">
@@ -660,6 +665,7 @@
                 programDate: document.getElementById('programDate').value,
                 fullName: document.getElementById('fullName').value.trim(),
                 phone: document.getElementById('phone').value.trim(),
+                whatsapp: document.getElementById('whatsapp').value.trim(),
                 email: document.getElementById('email').value.trim(),
                 city: document.getElementById('city').value.trim(),
                 state: document.getElementById('state').value,
