@@ -198,6 +198,21 @@
         }
 
         /* Interest Pills */
+        .interest-cat-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+        .interest-cat-title {
+            font-size: 0.76rem;
+            font-weight: 800;
+            color: #4338ca;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 8px;
+        }
         .interest-grid {
             display: flex;
             flex-wrap: wrap;
@@ -521,28 +536,74 @@
                         </div>
                     </div>
 
-                    <!-- Interest -->
-                    <div class="field-group">
-                        <label class="field-label">Area of Interest <span class="req">*</span></label>
+                    <!-- Area of Interest: Organization -->
+                    <div class="field-group" id="orgInterestBox" style="display:none;">
+                        <label class="field-label">Area of Interest (Select all that apply) <span class="req">*</span></label>
                         <div class="interest-grid">
                             <div class="interest-chip">
-                                <input type="checkbox" id="intVol" value="Volunteering with BODH" checked>
-                                <label for="intVol">🙋 Volunteering</label>
+                                <input type="checkbox" id="orgIntPhotos" value="Need Photos / Videos">
+                                <label for="orgIntPhotos">📸 Need Photos / Videos</label>
                             </div>
                             <div class="interest-chip">
-                                <input type="checkbox" id="intPhotos" value="Program Photos & Updates">
-                                <label for="intPhotos">📸 Program Photos</label>
+                                <input type="checkbox" id="orgIntCollab" value="Need Collab on Social Media">
+                                <label for="orgIntCollab">🤝 Need Collab on Social Media</label>
                             </div>
                             <div class="interest-chip">
-                                <input type="checkbox" id="intCollab" value="Instagram Collab / Host Session">
-                                <label for="intCollab">🤝 Host / Collab</label>
-                            </div>
-                            <div class="interest-chip">
-                                <input type="checkbox" id="intMedia" value="Media & Awareness">
-                                <label for="intMedia">📢 Awareness &amp; Media</label>
+                                <input type="checkbox" id="orgIntFuture" value="Interested in Programs, In Future">
+                                <label for="orgIntFuture">📅 Interested in Programs, In Future</label>
                             </div>
                         </div>
-                        <input type="text" id="customInterest" class="input-3d" style="margin-top:10px;" placeholder="Other / specific interest (e.g., Youth Workshop, Counseling, Street Play...)" />
+                        <input type="text" id="orgCustomInterest" class="input-3d" style="margin-top:10px;" placeholder="Other (please specify if any)..." />
+                    </div>
+
+                    <!-- Area of Interest: Individual / Volunteer (Category-wise, Max 4) -->
+                    <div class="field-group" id="indInterestBox">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+                            <label class="field-label" style="margin-bottom:0;">Area of Interest (Select up to 4) <span class="req">*</span></label>
+                            <span id="indIntCounter" style="font-size:0.75rem; font-weight:800; color:#4f46e5; background:#eef2ff; padding:2px 9px; border-radius:999px; border:1px solid #c7d2fe;">Selected: 0 / 4</span>
+                        </div>
+
+                        <div class="interest-cat-box">
+                            <div class="interest-cat-title">✍️ Writing &amp; Content</div>
+                            <div class="interest-grid">
+                                <div class="interest-chip"><input type="checkbox" id="vInt1" value="Writing (Caption, Website, Blog, Articles)" onchange="handleIndInterestLimit(this)"><label for="vInt1">Writing (Caption, Website, Blog, Articles)</label></div>
+                                <div class="interest-chip"><input type="checkbox" id="vInt2" value="Content Research" onchange="handleIndInterestLimit(this)"><label for="vInt2">Content Research</label></div>
+                                <div class="interest-chip"><input type="checkbox" id="vInt3" value="Editing & Proofreading" onchange="handleIndInterestLimit(this)"><label for="vInt3">Editing &amp; Proofreading</label></div>
+                                <div class="interest-chip"><input type="checkbox" id="vInt4" value="Creative Writing (Stage Play, Reel Script)" onchange="handleIndInterestLimit(this)"><label for="vInt4">Creative Writing (Stage Play, Reel Script)</label></div>
+                            </div>
+                        </div>
+
+                        <div class="interest-cat-box">
+                            <div class="interest-cat-title">🎬 Media, Design &amp; Video</div>
+                            <div class="interest-grid">
+                                <div class="interest-chip"><input type="checkbox" id="vInt5" value="Editing (Photo / Video)" onchange="handleIndInterestLimit(this)"><label for="vInt5">Editing (Photo / Video)</label></div>
+                                <div class="interest-chip"><input type="checkbox" id="vInt6" value="Documentary Making" onchange="handleIndInterestLimit(this)"><label for="vInt6">Documentary Making</label></div>
+                                <div class="interest-chip"><input type="checkbox" id="vInt7" value="Reel and Short-Video Creation" onchange="handleIndInterestLimit(this)"><label for="vInt7">Reel and Short-Video Creation</label></div>
+                                <div class="interest-chip"><input type="checkbox" id="vInt8" value="Designing (Thumbnail, Poster, Pamphlet, Banner)" onchange="handleIndInterestLimit(this)"><label for="vInt8">Designing (Thumbnail, Poster, Pamphlet, Banner)</label></div>
+                            </div>
+                        </div>
+
+                        <div class="interest-cat-box">
+                            <div class="interest-cat-title">📢 Social Media, Outreach &amp; Hosting</div>
+                            <div class="interest-grid">
+                                <div class="interest-chip"><input type="checkbox" id="vInt9" value="Social Media Management" onchange="handleIndInterestLimit(this)"><label for="vInt9">Social Media Management</label></div>
+                                <div class="interest-chip"><input type="checkbox" id="vInt10" value="Digital Marketing" onchange="handleIndInterestLimit(this)"><label for="vInt10">Digital Marketing</label></div>
+                                <div class="interest-chip"><input type="checkbox" id="vInt11" value="Anchoring and Hosting" onchange="handleIndInterestLimit(this)"><label for="vInt11">Anchoring and Hosting</label></div>
+                                <div class="interest-chip"><input type="checkbox" id="vInt12" value="Community Engagement" onchange="handleIndInterestLimit(this)"><label for="vInt12">Community Engagement</label></div>
+                            </div>
+                        </div>
+
+                        <div class="interest-cat-box">
+                            <div class="interest-cat-title">💻 Tech, Data &amp; Performing Arts</div>
+                            <div class="interest-grid">
+                                <div class="interest-chip"><input type="checkbox" id="vInt13" value="IT Development (Website, App)" onchange="handleIndInterestLimit(this)"><label for="vInt13">IT Development (Website, App)</label></div>
+                                <div class="interest-chip"><input type="checkbox" id="vInt14" value="Data Entry & Management" onchange="handleIndInterestLimit(this)"><label for="vInt14">Data Entry &amp; Management</label></div>
+                                <div class="interest-chip"><input type="checkbox" id="vInt15" value="Performing Arts (Acting, Dance, Singing, Drawing)" onchange="handleIndInterestLimit(this)"><label for="vInt15">Performing Arts (Acting, Dance, Singing, Drawing)</label></div>
+                            </div>
+                        </div>
+
+                        <div id="indIntLimitMsg" style="display:none; font-size:0.78rem; font-weight:700; color:#dc2626; margin-bottom:6px;">⚠️ You can select only 4 areas of interest.</div>
+                        <input type="text" id="indCustomInterest" class="input-3d" placeholder="Other (enter manually if not listed above)..." />
                     </div>
 
                     <div id="formStatus" style="font-size:0.84rem; font-weight:700; margin-bottom:10px; min-height:18px;"></div>
@@ -630,18 +691,38 @@
             const orgName = document.getElementById('orgName');
             const instaHandle = document.getElementById('instaHandle');
             const programDate = document.getElementById('programDate');
+            const orgIntBox = document.getElementById('orgInterestBox');
+            const indIntBox = document.getElementById('indInterestBox');
 
             if (type === 'Organization') {
                 box.style.display = 'block';
                 orgName.required = true;
                 instaHandle.required = true;
                 programDate.required = true;
+                if (orgIntBox) orgIntBox.style.display = 'block';
+                if (indIntBox) indIntBox.style.display = 'none';
             } else {
                 box.style.display = 'none';
                 orgName.required = false;
                 instaHandle.required = false;
                 programDate.required = false;
+                if (orgIntBox) orgIntBox.style.display = 'none';
+                if (indIntBox) indIntBox.style.display = 'block';
             }
+        }
+
+        function handleIndInterestLimit(cb) {
+            const checked = document.querySelectorAll('#indInterestBox .interest-chip input:checked');
+            const msgEl = document.getElementById('indIntLimitMsg');
+            const counterEl = document.getElementById('indIntCounter');
+            if (checked.length > 4) {
+                cb.checked = false;
+                if (msgEl) msgEl.style.display = 'block';
+            } else {
+                if (msgEl) msgEl.style.display = 'none';
+            }
+            const finalCount = document.querySelectorAll('#indInterestBox .interest-chip input:checked').length;
+            if (counterEl) counterEl.textContent = `Selected: ${finalCount} / 4`;
         }
 
         async function submitConnectForm(e) {
@@ -649,9 +730,17 @@
             const statusEl = document.getElementById('formStatus');
             const btn = document.getElementById('submitBtn');
 
-            const interests = Array.from(document.querySelectorAll('.interest-chip input:checked')).map(cb => cb.value);
-            const customInt = document.getElementById('customInterest').value.trim();
-            if (customInt) interests.push(customInt);
+            const pType = document.getElementById('participantType').value;
+            let interests = [];
+            if (pType === 'Organization') {
+                interests = Array.from(document.querySelectorAll('#orgInterestBox .interest-chip input:checked')).map(cb => cb.value);
+                const orgCustom = document.getElementById('orgCustomInterest').value.trim();
+                if (orgCustom) interests.push('Other: ' + orgCustom);
+            } else {
+                interests = Array.from(document.querySelectorAll('#indInterestBox .interest-chip input:checked')).map(cb => cb.value);
+                const indCustom = document.getElementById('indCustomInterest').value.trim();
+                if (indCustom) interests.push('Other: ' + indCustom);
+            }
             if (interests.length === 0) {
                 statusEl.innerHTML = '<span style="color:#dc2626;">⚠️ Please select or write at least one Area of Interest.</span>';
                 return;
