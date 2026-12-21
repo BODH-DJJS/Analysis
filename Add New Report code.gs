@@ -202,17 +202,10 @@ function submitReport(formData) {
   try {
     lock.waitLock(30000);
 
-    // Beneficiaries validation: All 3 fields (Male, Female, Children) must be filled (enter 0 if none), and total > 0
-    var rawM = (formData.male !== undefined && formData.male !== null) ? String(formData.male).trim() : '';
-    var rawF = (formData.female !== undefined && formData.female !== null) ? String(formData.female).trim() : '';
-    var rawC = (formData.children !== undefined && formData.children !== null) ? String(formData.children).trim() : '';
-    if (rawM === '' || rawF === '' || rawC === '') {
-      lock.releaseLock();
-      return { error: "Please fill Male, Female, and Children counts (enter 0 if there are no beneficiaries in a category)." };
-    }
-    var m = parseInt(rawM, 10) || 0;
-    var f = parseInt(rawF, 10) || 0;
-    var c = parseInt(rawC, 10) || 0;
+    // Beneficiaries validation: Total must be > 0 (blank individual fields default to 0)
+    var m = parseInt(formData.male, 10) || 0;
+    var f = parseInt(formData.female, 10) || 0;
+    var c = parseInt(formData.children, 10) || 0;
     if ((m + f + c) <= 0) {
       lock.releaseLock();
       return { error: "Beneficiary count cannot be 0. Please enter at least 1 participant under Male, Female, or Children." };
