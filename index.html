@@ -2781,12 +2781,13 @@
         // Opens the program's "Raw" folder directly. Opens a tab immediately (so the
         // popup blocker allows it), asks Apps Script to resolve month -> date -> Raw,
         // then redirects. Falls back to the month folder if Raw can't be located.
-        function openRawFolder(monthUrl, dateStr) {
+        function openRawFolder(monthUrl, dateStr, venueStr) {
             const w = window.open('about:blank', '_blank');
             try { w.document.write('<p style="font-family:sans-serif;padding:24px;color:#555">Opening folder…</p>'); } catch (e) {}
             const u = API_URL + (API_URL.indexOf('?') > -1 ? '&' : '?') + 'action=raw'
                     + '&link=' + encodeURIComponent(monthUrl || '')
-                    + '&date=' + encodeURIComponent(dateStr || '');
+                    + '&date=' + encodeURIComponent(dateStr || '')
+                    + '&venue=' + encodeURIComponent(venueStr || '');
             fetch(u)
                 .then(r => r.json())
                 .then(j => { const dest = (j && j.url) ? j.url : monthUrl;
@@ -4027,11 +4028,12 @@
                     const folderLink = d['Month wise Folder link'] || d['Folder Link']
                         || d.folderLink || d['MonthFolderLink'] || d['Folder'] || '';
                     const rowDate = String(d['Full Date'] || d.Date || '');
+                    const rowVenue = String(d.Venue || '');
                     const editCell = folderLink
                         ? `<button class="view-details-btn"
                               style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);"
                               title="Open this program's Raw folder to upload photos"
-                              onclick='openRawFolder(${JSON.stringify(folderLink)}, ${JSON.stringify(rowDate)})'>✏️ Edit / Upload</button>`
+                              onclick='openRawFolder(${JSON.stringify(folderLink)}, ${JSON.stringify(rowDate)}, ${JSON.stringify(rowVenue)})'>✏️ Edit / Upload</button>`
                         : `<span style="color:#bbb; font-size:0.85em;">No folder</span>`;
                     return `
                         <tr>
