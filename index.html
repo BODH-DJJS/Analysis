@@ -2965,7 +2965,13 @@
             // Create HTML with sticky header containing All checkbox
             let html = `
                 <div class="select-option all-option" style="position: sticky; top: 0; background: white; z-index: 10; border-bottom: 1px solid #eee; padding: 0; margin: 0; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
-                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 15px;">
+                    <div style="padding: 8px 10px 4px;">
+                        <input type="text" placeholder="🔍 Search..."
+                               onclick="event.stopPropagation()"
+                               oninput="const q=this.value.toLowerCase(); this.closest('.select-dropdown').querySelectorAll('.select-options-container > div').forEach(el => { el.style.display = el.textContent.toLowerCase().includes(q) ? '' : 'none'; });"
+                               style="width: 100%; padding: 6px 10px; border: 1.5px solid #cbd5e1; border-radius: 7px; font-size: 0.82rem; outline: none; box-sizing: border-box;" />
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 15px;">
                         <div style="display: flex; align-items: center; flex-grow: 1;">
                             <input type="checkbox" id="${filterType}_all" data-filter-type="${filterType}" class="all-checkbox" style="margin-right: 10px;">
                             <label for="${filterType}_all" style="font-weight: 600; cursor: pointer; margin: 0; width: 100%; padding: 5px 0;">All</label>
