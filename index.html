@@ -2782,17 +2782,9 @@
         // popup blocker allows it), asks Apps Script to resolve month -> date -> Raw,
         // then redirects. Falls back to the month folder if Raw can't be located.
         function openRawFolder(monthUrl, dateStr, venueStr) {
-            const w = window.open('about:blank', '_blank');
-            try { w.document.write('<p style="font-family:sans-serif;padding:24px;color:#555">Opening folder…</p>'); } catch (e) {}
-            const u = API_URL + (API_URL.indexOf('?') > -1 ? '&' : '?') + 'action=raw'
-                    + '&link=' + encodeURIComponent(monthUrl || '')
-                    + '&date=' + encodeURIComponent(dateStr || '')
-                    + '&venue=' + encodeURIComponent(venueStr || '');
-            fetch(u)
-                .then(r => r.json())
-                .then(j => { const dest = (j && j.url) ? j.url : monthUrl;
-                             if (w) w.location.href = dest; else window.open(dest, '_blank'); })
-                .catch(() => { if (w) w.location.href = monthUrl; else window.open(monthUrl, '_blank'); });
+            if (monthUrl) {
+                window.open(monthUrl, '_blank');
+            }
         }
 
         let allData = [];
