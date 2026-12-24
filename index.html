@@ -4032,7 +4032,7 @@
             } else {
                 tableBody.innerHTML = pageData.map((d) => {
                     const folderLink = d['Month wise Folder link'] || d['Folder Link']
-                        || d.folderLink || d['MonthFolderLink'] || d['Folder'] || '';
+                        || d.folderLink || d['MonthFolderLink'] || d['Folder'] || d['Link'] || '';
                     const rowDate = String(d['Full Date'] || d.Date || '');
                     const rowVenue = String(d.Venue || '');
                     const editCell = folderLink
