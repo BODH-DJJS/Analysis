@@ -1908,7 +1908,7 @@
                 <thead>
                     <tr>
                         <th onclick="sortMainTable('postNo')" style="cursor:pointer; user-select:none; white-space:nowrap;" title="Sort by Post No.">Post No. <span id="sortIcon_postNo">▼</span></th>
-                        <th style="white-space:nowrap;" title="NMBA Post Number (Apr 2025 to 24-Dec-2026)">NMBA Post No.</th>
+                        <th onclick="sortMainTable('nmbaPostNo')" style="cursor:pointer; user-select:none; white-space:nowrap;" title="Sort by NMBA Post No.">NMBA Post No. <span id="sortIcon_nmbaPostNo">⇅</span></th>
                         <th onclick="sortMainTable('date')" style="cursor:pointer; user-select:none;" title="Sort by Date">Date <span id="sortIcon_date">⇅</span></th>
                         <th onclick="sortMainTable('state')" style="cursor:pointer; user-select:none;" title="Sort by State">State <span id="sortIcon_state">⇅</span></th>
                         <th onclick="sortMainTable('branch')" style="cursor:pointer; user-select:none;" title="Sort by Branch">Branch <span id="sortIcon_branch">⇅</span></th>
@@ -3984,9 +3984,9 @@
                 tableSortDir = (tableSortDir === 'asc') ? 'desc' : 'asc';
             } else {
                 tableSortCol = col;
-                tableSortDir = (col === 'date' || col === 'beneficiaries' || col === 'postNo') ? 'desc' : 'asc';
+                tableSortDir = (col === 'date' || col === 'beneficiaries' || col === 'postNo' || col === 'nmbaPostNo') ? 'desc' : 'asc';
             }
-            const cols = ['postNo', 'date', 'state', 'branch', 'venue', 'beneficiaries', 'programType'];
+            const cols = ['postNo', 'nmbaPostNo', 'date', 'state', 'branch', 'venue', 'beneficiaries', 'programType'];
             cols.forEach(c => {
                 const el = document.getElementById('sortIcon_' + c);
                 if (el) {
@@ -4001,9 +4001,25 @@
             const tableBody = document.getElementById('tableBody');
             if (!tableBody) return;
             
+            // Compute sequential NMBA Post No. for Apr 2025 -> 24-Dec-2026 rows (BODH Responses order)
+            const nmbaMap = new Map();
+            let nmbaSeq = 1;
+            const nmbaStart = new Date(2025, 3, 1);
+            const nmbaEnd = new Date(2026, 11, 24, 23, 59, 59);
+            allData.forEach(r => {
+                const rd = parseDate(r['Full Date'] || r.Date);
+                if (rd && rd >= nmbaStart && rd <= nmbaEnd) {
+                    nmbaMap.set(r, nmbaSeq++);
+                }
+            });
+
             const dir = (tableSortDir === 'asc') ? 1 : -1;
             const sortedData = [...filteredData].sort((a, b) => {
-                if (tableSortCol === 'postNo') {
+                if (tableSortCol === 'nmbaPostNo') {
+                    const na = nmbaMap.has(a) ? nmbaMap.get(a) : -1;
+                    const nb = nmbaMap.has(b) ? nmbaMap.get(b) : -1;
+                    return (na - nb) * dir;
+                } else if (tableSortCol === 'postNo') {
                     const getP = (r) => parseInt(String(r['Sr. No.'] || r['Sr No'] || r['Sr.No.'] || r['S.No.'] || r['S.No'] || r['S No'] || r['Post No'] || r['Serial No'] || r['Sl. No.'] || r['Sl No'] || r[Object.keys(r)[0]] || '0').replace(/[^0-9]/g, ''), 10) || 0;
                     return (getP(a) - getP(b)) * dir;
                 } else if (tableSortCol === 'date') {
@@ -4037,17 +4053,6 @@
             if (pageData.length === 0) {
                 tableBody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:30px; color:#64748b;">No matching programs found.</td></tr>';
             } else {
-                // Compute sequential NMBA Post No. for Apr 2025 -> 24-Dec-2026 rows (BODH Responses order)
-                const nmbaMap = new Map();
-                let nmbaSeq = 1;
-                const nmbaStart = new Date(2025, 3, 1);
-                const nmbaEnd = new Date(2026, 11, 24, 23, 59, 59);
-                allData.forEach(r => {
-                    const rd = parseDate(r['Full Date'] || r.Date);
-                    if (rd && rd >= nmbaStart && rd <= nmbaEnd) {
-                        nmbaMap.set(r, nmbaSeq++);
-                    }
-                });
                 tableBody.innerHTML = pageData.map((d) => {
                     const postNo = d['Sr. No.'] || d['Sr No'] || d['Sr.No.'] || d['S.No.'] || d['S.No'] || d['S No'] || d['Post No'] || d['Serial No'] || d['Sl. No.'] || d['Sl No'] || d[Object.keys(d)[0]] || '-';
                     const nmbaPostNo = nmbaMap.has(d) ? nmbaMap.get(d) : '-';
