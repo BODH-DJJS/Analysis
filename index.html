@@ -4024,6 +4024,7 @@
             });
 
             const totalRecords = sortedData.length;
+            window.lastSortedTableData = sortedData;
             const totalPages = Math.max(1, Math.ceil(totalRecords / TABLE_PAGE_SIZE));
             if (tableCurrentPage > totalPages) tableCurrentPage = totalPages;
             if (tableCurrentPage < 1) tableCurrentPage = 1;
@@ -4054,7 +4055,15 @@
                             <td>${d.State || 'N/A'}</td>
                             <td>${d.Branch || 'N/A'}</td>
                             <td>${d.Venue || 'N/A'}</td>
-                            <td>${getBeneficiaryCount(d).toLocaleString()}</td>
+                            <td style="white-space:nowrap;">${getBeneficiaryCount(d).toLocaleString()}${(() => {
+                                try {
+                                    const ud = JSON.parse(sessionStorage.getItem('userData') || '{}');
+                                    if (String(ud.email || '').trim().toLowerCase() === 'bodh@djjs.org') {
+                                        return ` <button type="button" onclick="openEditBenModal(${sortedData.indexOf(d)})" title="Edit Beneficiaries (Admin)" style="background:#eef2ff; border:1px solid #c7d2fe; color:#4338ca; border-radius:6px; padding:2px 6px; font-size:0.75rem; cursor:pointer; margin-left:4px;">✏️</button>`;
+                                    }
+                                } catch (_) {}
+                                return '';
+                            })()}</td>
                             <td>${d['Type of Program'] || 'N/A'}</td>
                             <td><button class="view-details-btn" onclick="showDetails(${sortedData.indexOf(d)})">View Details</button></td>
                             <td>${editCell}</td>
@@ -7178,6 +7187,135 @@
         }
 
     </script>
+    <!-- Edit Beneficiaries Modal (bodh@djjs.org only) -->
+    <div id="editBenModal" style="display:none; position:fixed; z-index:10060; inset:0; background:rgba(15,23,42,0.72); backdrop-filter:blur(4px); justify-content:center; align-items:center; padding:16px;" onclick="if(event.target===this) closeEditBenModal()">
+        <div style="background:#fff; border-radius:16px; width:100%; max-width:440px; box-shadow:0 24px 48px rgba(0,0,0,0.3); overflow:hidden; border:1px solid #e2e8f0;">
+            <div style="background:linear-gradient(135deg,#4f46e5,#3730a3); color:#fff; padding:15px 20px; display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                    <h3 style="margin:0; font-size:1.05rem; font-weight:800;">✏️ Edit Beneficiaries</h3>
+                    <div id="editBenSub" style="font-size:0.78rem; color:#e0e7ff; margin-top:2px;">Post Details</div>
+                </div>
+                <button type="button" onclick="closeEditBenModal()" style="background:rgba(255,255,255,0.2); border:none; color:#fff; width:28px; height:28px; border-radius:50%; cursor:pointer;">✕</button>
+            </div>
+            <div style="padding:18px 20px;">
+                <input type="hidden" id="editBenIdx" value="" />
+                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:12px;">
+                    <div>
+                        <label style="display:block; font-size:0.78rem; font-weight:700; color:#334155; margin-bottom:4px;">Male</label>
+                        <input type="number" id="editBenMale" min="0" oninput="updateEditBenTotal()" style="width:100%; padding:8px 10px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:0.9rem; box-sizing:border-box;" />
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:0.78rem; font-weight:700; color:#334155; margin-bottom:4px;">Female</label>
+                        <input type="number" id="editBenFemale" min="0" oninput="updateEditBenTotal()" style="width:100%; padding:8px 10px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:0.9rem; box-sizing:border-box;" />
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:0.78rem; font-weight:700; color:#334155; margin-bottom:4px;">Children</label>
+                        <input type="number" id="editBenChildren" min="0" oninput="updateEditBenTotal()" style="width:100%; padding:8px 10px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:0.9rem; box-sizing:border-box;" />
+                    </div>
+                </div>
+                <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:8px 12px; font-size:0.84rem; color:#0f172a; margin-bottom:10px;">
+                    Total Beneficiaries: <strong id="editBenTotal">0</strong>
+                </div>
+                <div id="editBenTargetHint" style="font-size:0.74rem; color:#64748b; margin-bottom:8px;"></div>
+                <div id="editBenStatus" style="font-size:0.82rem; font-weight:700; min-height:18px;"></div>
+            </div>
+            <div style="padding:12px 20px; background:#f8fafc; border-top:1px solid #e2e8f0; display:flex; justify-content:flex-end; gap:8px;">
+                <button type="button" onclick="closeEditBenModal()" style="padding:8px 15px; background:#e2e8f0; color:#334155; border:none; border-radius:8px; font-weight:700; cursor:pointer;">Cancel</button>
+                <button type="button" id="editBenSaveBtn" onclick="saveEditBenModal()" style="padding:8px 18px; background:linear-gradient(135deg,#4f46e5,#3730a3); color:#fff; border:none; border-radius:8px; font-weight:700; cursor:pointer;">💾 Save</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentEditBenRecord = null;
+        function updateEditBenTotal() {
+            const m = parseInt(document.getElementById('editBenMale').value, 10) || 0;
+            const f = parseInt(document.getElementById('editBenFemale').value, 10) || 0;
+            const c = parseInt(document.getElementById('editBenChildren').value, 10) || 0;
+            document.getElementById('editBenTotal').textContent = (m + f + c).toLocaleString();
+        }
+        function openEditBenModal(sortedIdx) {
+            const rec = (typeof lastSortedTableData !== 'undefined' && lastSortedTableData[sortedIdx]) ? lastSortedTableData[sortedIdx] : filteredData[sortedIdx];
+            if (!rec) return;
+            currentEditBenRecord = rec;
+            const dateStr = String(rec['Full Date'] || rec.Date || '');
+            const branch = String(rec.Branch || '');
+            const venue = String(rec.Venue || '');
+            const dObj = parseDate(dateStr);
+            const isApr2025Plus = dObj && dObj >= new Date(2025, 3, 1);
+
+            document.getElementById('editBenSub').textContent = `${branch} • ${formatDate(dateStr)}`;
+            document.getElementById('editBenMale').value = getCategoryValue(rec, 'Men') || parseInt(rec.Male || 0, 10) || 0;
+            document.getElementById('editBenFemale').value = getCategoryValue(rec, 'Women') || parseInt(rec.Female || 0, 10) || 0;
+            document.getElementById('editBenChildren').value = getCategoryValue(rec, 'Children') || 0;
+            updateEditBenTotal();
+            document.getElementById('editBenTargetHint').textContent = isApr2025Plus
+                ? 'Target Sheet: BODH Responses (Apr 2025+ source sheet)'
+                : 'Target Sheet: Master data (Pre-Apr 2025)';
+            document.getElementById('editBenStatus').innerHTML = '';
+            document.getElementById('editBenSaveBtn').disabled = false;
+            document.getElementById('editBenModal').style.display = 'flex';
+        }
+        function closeEditBenModal() {
+            document.getElementById('editBenModal').style.display = 'none';
+        }
+        async function saveEditBenModal() {
+            if (!currentEditBenRecord) return;
+            const btn = document.getElementById('editBenSaveBtn');
+            const st = document.getElementById('editBenStatus');
+            const ud = JSON.parse(sessionStorage.getItem('userData') || '{}');
+            const editorEmail = String(ud.email || '').trim();
+            if (editorEmail.toLowerCase() !== 'bodh@djjs.org') {
+                st.innerHTML = '<span style="color:#dc2626;">❌ Only bodh@djjs.org can edit beneficiaries.</span>';
+                return;
+            }
+            const male = parseInt(document.getElementById('editBenMale').value, 10) || 0;
+            const female = parseInt(document.getElementById('editBenFemale').value, 10) || 0;
+            const children = parseInt(document.getElementById('editBenChildren').value, 10) || 0;
+            const dateStr = String(currentEditBenRecord['Full Date'] || currentEditBenRecord.Date || '');
+            const branch = String(currentEditBenRecord.Branch || '');
+            const venue = String(currentEditBenRecord.Venue || '');
+            const postNo = String(currentEditBenRecord['Sr. No.'] || currentEditBenRecord['Sr No'] || currentEditBenRecord[Object.keys(currentEditBenRecord)[0]] || '');
+
+            btn.disabled = true;
+            st.innerHTML = '<span style="color:#4f46e5;">⏳ Saving to Google Sheet...</span>';
+            try {
+                const res = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain' },
+                    body: JSON.stringify({
+                        action: 'updateBeneficiaries',
+                        editorEmail: editorEmail,
+                        date: dateStr,
+                        branch: branch,
+                        venue: venue,
+                        postNo: postNo,
+                        male: male,
+                        female: female,
+                        children: children
+                    })
+                });
+                const json = await res.json();
+                if (json && json.status === 'success') {
+                    currentEditBenRecord.Men = male;
+                    currentEditBenRecord.Male = male;
+                    currentEditBenRecord.Women = female;
+                    currentEditBenRecord.Female = female;
+                    currentEditBenRecord.Children = children;
+                    currentEditBenRecord['बच्चे Children'] = children;
+                    currentEditBenRecord.Beneficiaries = male + female + children;
+                    st.innerHTML = `<span style="color:#15803d;">✅ Updated in ${json.sheet}!</span>`;
+                    setTimeout(() => { closeEditBenModal(); updateTable(); }, 700);
+                } else {
+                    throw new Error((json && json.message) || 'Update failed');
+                }
+            } catch (e) {
+                st.innerHTML = `<span style="color:#dc2626;">❌ ${e.message || e}</span>`;
+                btn.disabled = false;
+            }
+        }
+    </script>
+
     <!-- NMBA Report Modal -->
     <div id="nmbaReportModal" style="display:none; position:fixed; z-index:10050; inset:0; background:rgba(15,23,42,0.72); backdrop-filter:blur(4px); justify-content:center; align-items:center; padding:16px;" onclick="if(event.target===this) closeNmbaModal()">
         <div style="background:#fff; border-radius:18px; width:100%; max-width:860px; max-height:90vh; display:flex; flex-direction:column; box-shadow:0 25px 50px rgba(0,0,0,0.35); overflow:hidden; border:1px solid #e2e8f0;">
