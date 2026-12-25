@@ -287,7 +287,7 @@
                         }).join('');
 
                     const driveBtn = post.folder_url
-                        ? `<a href="${post.folder_url}" target="_blank" style="display:inline-flex; align-items:center; gap:5px; padding:4px 11px; background:#ecfdf5; color:#047857; border:1px solid #6ee7b7; border-radius:8px; font-size:0.78rem; font-weight:700; text-decoration:none;">📁 Open Drive Photos Folder</a>`
+                        ? `<a href="#" onclick="openRawPhotosFolder('${post.folder_url.replace(/'/g, "\\'")}'); return false;" style="display:inline-flex; align-items:center; gap:5px; padding:4px 11px; background:#ecfdf5; color:#047857; border:1px solid #6ee7b7; border-radius:8px; font-size:0.78rem; font-weight:700; text-decoration:none;">📁 Open Raw → Photos</a>`
                         : '';
 
                     return `
@@ -392,6 +392,27 @@
 
         const PHOTOS_API_URL = 'https://script.google.com/macros/s/AKfycbytrnrDsnh6MZp2qEaDmdTOVhlkaM9hDGu4g3Qz-oDp2MHicyCzT3P5ZZRxNGJbUtRc/exec';
         const folderPhotosCache = {};
+        const photosFolderUrlCache = {};
+
+        async function openRawPhotosFolder(folderUrl) {
+            if (!folderUrl) return;
+            if (photosFolderUrlCache[folderUrl]) {
+                window.open(photosFolderUrlCache[folderUrl], '_blank');
+                return;
+            }
+            const w = window.open('about:blank', '_blank');
+            try { w.document.write('<p style="font-family:sans-serif;padding:24px;color:#555">Opening Raw → Photos folder…</p>'); } catch (e) {}
+            try {
+                const r = await fetch(PHOTOS_API_URL + '?action=listFolderPhotos&folderUrl=' + encodeURIComponent(folderUrl));
+                const j = await r.json();
+                const dest = (j && j.photosFolderUrl) ? j.photosFolderUrl : folderUrl;
+                if (j && j.photosFolderUrl) photosFolderUrlCache[folderUrl] = j.photosFolderUrl;
+                if (j && Array.isArray(j.photos)) folderPhotosCache[folderUrl] = j.photos;
+                if (w) w.location.href = dest; else window.open(dest, '_blank');
+            } catch (e) {
+                if (w) w.location.href = folderUrl; else window.open(folderUrl, '_blank');
+            }
+        }
 
         async function openPhotosModal(pIdx, aIdx) {
             const post = lastPosts[pIdx];
@@ -429,6 +450,10 @@
                         if (j && Array.isArray(j.photos)) {
                             drivePhotos = j.photos;
                             folderPhotosCache[post.folder_url] = drivePhotos;
+                        }
+                        if (j && j.photosFolderUrl) {
+                            photosFolderUrlCache[post.folder_url] = j.photosFolderUrl;
+                            driveLinkEl.href = j.photosFolderUrl;
                         }
                     } catch (e) {}
                 }
