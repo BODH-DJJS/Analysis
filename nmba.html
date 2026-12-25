@@ -426,6 +426,11 @@
                     stEl.style.color = '#dc2626';
                     stEl.textContent = `❌ Failed: ${lastErr}`;
                 }
+                const donePct = Math.round(((i + 1) / items.length) * 100);
+                pctEl.textContent = donePct + '%';
+                fillEl.style.width = donePct + '%';
+                titleEl.textContent = `${okCount}/${items.length} submitted` + (failCount > 0 ? ` (${failCount} failed)` : '');
+                statusEl.innerHTML = `<span style="color:#0f766e;">Progress: <strong>${okCount}/${items.length} submitted</strong>${failCount > 0 ? ` • <span style="color:#dc2626;">${failCount} failed</span>` : ''}</span>`;
             }
 
             stopProgress();
