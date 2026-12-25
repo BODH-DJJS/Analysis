@@ -187,17 +187,23 @@
             elapsedTimerId = setInterval(() => {
                 const secs = Math.floor((Date.now() - startTime) / 1000);
                 timerEl.textContent = `Elapsed: ${secs}s`;
+                if (pct >= 90 && secs > 12) {
+                    const dots = '.'.repeat((secs % 3) + 1);
+                    titleEl.textContent = `Scanning photos & detecting activities${dots} (${secs}s)`;
+                }
             }, 1000);
 
             progressTimerId = setInterval(() => {
-                if (pct < 92) {
-                    pct += pct < 40 ? 6 : (pct < 75 ? 3 : 1);
-                    if (pct > 92) pct = 92;
+                if (pct < 90) {
+                    pct += pct < 40 ? 5 : (pct < 75 ? 2 : 1);
+                    if (pct > 90) pct = 90;
                     pctEl.textContent = pct + '%';
                     fillEl.style.width = pct + '%';
                     renderSteps(pct);
+                } else {
+                    pctEl.textContent = 'Analyzing...';
                 }
-            }, 900);
+            }, 1200);
         }
 
         function finishProgress(success, message) {
