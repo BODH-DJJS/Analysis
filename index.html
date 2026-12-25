@@ -1805,6 +1805,7 @@
             <button class="tab-btn" onclick="switchTab('register')" id="tab-register">📝 Volunteer Form</button>
             <button class="tab-btn" onclick="switchTab('districts')" id="tab-districts" style="display:none;">📍 District Information</button>
             <button class="tab-btn" onclick="switchTab('tracker')" id="tab-tracker">📋 Branch Status Tracker</button>
+            <button class="tab-btn" onclick="openNmbaModal()" id="tab-nmba" style="background:linear-gradient(135deg,#0f766e,#0d9488); color:#fff; border:none;">📤 NMBA Report</button>
         </div>
         <!-- Dashboard Tab -->
         <div class="tab-content active" id="content-dashboard">
@@ -7176,6 +7177,200 @@
             XLSX.writeFile(wb, fileName);
         }
 
+    </script>
+    <!-- NMBA Report Modal -->
+    <div id="nmbaReportModal" style="display:none; position:fixed; z-index:10050; inset:0; background:rgba(15,23,42,0.72); backdrop-filter:blur(4px); justify-content:center; align-items:center; padding:16px;" onclick="if(event.target===this) closeNmbaModal()">
+        <div style="background:#fff; border-radius:18px; width:100%; max-width:860px; max-height:90vh; display:flex; flex-direction:column; box-shadow:0 25px 50px rgba(0,0,0,0.35); overflow:hidden; border:1px solid #e2e8f0;">
+            <div style="background:linear-gradient(135deg,#0f766e,#0d9488); color:#fff; padding:16px 22px; display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                    <h3 style="margin:0; font-size:1.2rem; font-weight:800;">📤 NMBA Report</h3>
+                    <div style="font-size:0.8rem; color:#ccfbf1; margin-top:2px;">Analyze posts &amp; submit selected activities to NMBA</div>
+                </div>
+                <button type="button" onclick="closeNmbaModal()" style="background:rgba(255,255,255,0.2); border:none; color:#fff; width:32px; height:32px; border-radius:50%; font-size:1.1rem; cursor:pointer;">✕</button>
+            </div>
+            <div style="padding:18px 22px; overflow-y:auto; flex:1;">
+                <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px;">
+                    <input type="text" id="nmbaPostInput" placeholder='Enter Post No(s): e.g. 902, 233-240, or 233,235,904'
+                           style="flex:1; min-width:220px; padding:10px 14px; border:1.5px solid #cbd5e1; border-radius:10px; font-size:0.92rem; outline:none;"
+                           onkeydown="if(event.key==='Enter') runNmbaAnalyze()" />
+                    <button type="button" id="nmbaAnalyzeBtn" onclick="runNmbaAnalyze()"
+                            style="padding:10px 20px; background:linear-gradient(135deg,#4f46e5,#4338ca); color:#fff; border:none; border-radius:10px; font-weight:800; font-size:0.9rem; cursor:pointer;">
+                        🔍 Analyze
+                    </button>
+                </div>
+                <div id="nmbaStatus" style="font-size:0.86rem; font-weight:600; margin-bottom:12px;"></div>
+                <div id="nmbaResults"></div>
+                <div id="nmbaSubmitResults" style="margin-top:14px;"></div>
+            </div>
+            <div style="padding:14px 22px; background:#f8fafc; border-top:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                <span style="font-size:0.78rem; color:#64748b;">Only checked activities will be submitted to NMBA.</span>
+                <div style="display:flex; gap:10px;">
+                    <button type="button" onclick="closeNmbaModal()" style="padding:9px 18px; background:#e2e8f0; color:#334155; border:none; border-radius:9px; font-weight:700; cursor:pointer;">Close</button>
+                    <button type="button" id="nmbaSubmitBtn" onclick="submitNmbaSelected()" disabled
+                            style="padding:9px 20px; background:linear-gradient(135deg,#0f766e,#0d9488); color:#fff; border:none; border-radius:9px; font-weight:800; cursor:pointer; opacity:0.5;">
+                        ✅ Submit Selected to NMBA
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const NMBA_API_BASE = 'https://nmba-api-1078219993065.asia-south1.run.app';
+        let nmbaLastPosts = [];
+
+        function openNmbaModal() {
+            const m = document.getElementById('nmbaReportModal');
+            if (m) m.style.display = 'flex';
+        }
+        function closeNmbaModal() {
+            const m = document.getElementById('nmbaReportModal');
+            if (m) m.style.display = 'none';
+        }
+
+        async function runNmbaAnalyze() {
+            const input = (document.getElementById('nmbaPostInput').value || '').trim();
+            const statusEl = document.getElementById('nmbaStatus');
+            const resultsEl = document.getElementById('nmbaResults');
+            const submitResEl = document.getElementById('nmbaSubmitResults');
+            const analyzeBtn = document.getElementById('nmbaAnalyzeBtn');
+            const submitBtn = document.getElementById('nmbaSubmitBtn');
+
+            if (!input) {
+                statusEl.innerHTML = '<span style="color:#dc2626;">⚠️ Please enter at least one Post Number.</span>';
+                return;
+            }
+
+            analyzeBtn.disabled = true;
+            analyzeBtn.textContent = '⏳ Analyzing...';
+            submitBtn.disabled = true;
+            submitBtn.style.opacity = '0.5';
+            resultsEl.innerHTML = '';
+            submitResEl.innerHTML = '';
+            statusEl.innerHTML = '<span style="color:#4f46e5;">⏳ Analyzing posts via NMBA API... please wait.</span>';
+
+            try {
+                const res = await fetch(NMBA_API_BASE + '/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ post_input: input })
+                });
+                const json = await res.json();
+                if (!res.ok) throw new Error((json && (json.detail || json.error || json.message)) || ('HTTP ' + res.status));
+                nmbaLastPosts = Array.isArray(json.posts) ? json.posts : [];
+
+                if (nmbaLastPosts.length === 0) {
+                    statusEl.innerHTML = '<span style="color:#b45309;">ℹ️ No posts returned for that input.</span>';
+                    return;
+                }
+
+                statusEl.innerHTML = `<span style="color:#15803d;">✓ Found ${nmbaLastPosts.length} post(s). Uncheck any activity you do not want to submit.</span>`;
+                resultsEl.innerHTML = nmbaLastPosts.map((post, pIdx) => {
+                    const acts = Array.isArray(post.activities) ? post.activities : [];
+                    const actsHtml = acts.length === 0
+                        ? '<div style="font-size:0.82rem; color:#94a3b8;">No activities detected.</div>'
+                        : acts.map((act, aIdx) => {
+                            const photos = Array.isArray(act.photo_names) ? act.photo_names.join(', ') : '';
+                            return `
+                                <label style="display:flex; align-items:flex-start; gap:10px; padding:9px 11px; border:1px solid #cbd5e1; border-radius:9px; background:#f8fafc; margin-top:7px; cursor:pointer;">
+                                    <input type="checkbox" class="nmba-act-chk" data-p="${pIdx}" data-a="${aIdx}" checked style="width:17px; height:17px; margin-top:2px; cursor:pointer;" />
+                                    <div style="min-width:0; flex:1; font-size:0.83rem;">
+                                        <div style="font-weight:800; color:#0f172a;">[ID: ${act.activity_id}] ${act.activity_name || ''}</div>
+                                        ${photos ? `<div style="color:#475569; font-size:0.76rem; margin-top:2px;">📸 ${photos}</div>` : ''}
+                                    </div>
+                                </label>`;
+                        }).join('');
+
+                    return `
+                        <div style="border:1px solid #cbd5e1; border-top:4px solid #0d9488; border-radius:12px; padding:14px 16px; margin-bottom:14px; background:#fff;">
+                            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                                <div style="font-weight:800; font-size:0.98rem; color:#0f172a;">Post #${post.post_no} • ${post.branch || ''} (${post.state || ''})</div>
+                                <div style="font-size:0.8rem; font-weight:700; color:#4f46e5; background:#eef2ff; padding:2px 9px; border-radius:999px;">📅 ${post.date || ''}</div>
+                            </div>
+                            <div style="font-size:0.8rem; color:#334155; display:flex; flex-wrap:wrap; gap:12px; margin-bottom:6px;">
+                                <span>👨 Male: <strong>${post.male ?? 0}</strong></span>
+                                <span>👩 Female: <strong>${post.female ?? 0}</strong></span>
+                                <span>🧒 Children: <strong>${post.children ?? 0}</strong></span>
+                                <span>📍 Lat/Lng: <strong>${post.lat || '-'}, ${post.lng || '-'}</strong></span>
+                            </div>
+                            ${post.photo_summary ? `<div style="font-size:0.79rem; color:#475569; background:#f1f5f9; padding:7px 10px; border-radius:8px; margin-bottom:8px;"><strong>Photo Summary:</strong> ${post.photo_summary}</div>` : ''}
+                            <div>${actsHtml}</div>
+                        </div>`;
+                }).join('');
+
+                submitBtn.disabled = false;
+                submitBtn.style.opacity = '1';
+            } catch (err) {
+                statusEl.innerHTML = `<span style="color:#dc2626;">❌ Error: ${err.message || err}</span>`;
+            } finally {
+                analyzeBtn.disabled = false;
+                analyzeBtn.textContent = '🔍 Analyze';
+            }
+        }
+
+        async function submitNmbaSelected() {
+            const statusEl = document.getElementById('nmbaStatus');
+            const submitResEl = document.getElementById('nmbaSubmitResults');
+            const submitBtn = document.getElementById('nmbaSubmitBtn');
+
+            const checked = Array.from(document.querySelectorAll('.nmba-act-chk:checked'));
+            if (checked.length === 0) {
+                statusEl.innerHTML = '<span style="color:#dc2626;">⚠️ Please select at least one activity to submit.</span>';
+                return;
+            }
+
+            const items = checked.map(chk => {
+                const post = nmbaLastPosts[parseInt(chk.dataset.p, 10)];
+                const act = (post.activities || [])[parseInt(chk.dataset.a, 10)];
+                return {
+                    post_no: post.post_no,
+                    state: post.state,
+                    branch: post.branch,
+                    activity_id: act.activity_id,
+                    date_iso: post.date,
+                    male: post.male,
+                    female: post.female,
+                    lat: post.lat,
+                    lng: post.lng,
+                    geo_addr: post.geo_addr,
+                    folder_url: post.folder_url,
+                    photo_names: act.photo_names
+                };
+            });
+
+            submitBtn.disabled = true;
+            submitBtn.style.opacity = '0.6';
+            submitBtn.textContent = '⏳ Submitting...';
+            statusEl.innerHTML = `<span style="color:#0f766e;">⏳ Submitting ${items.length} activity item(s) to NMBA...</span>`;
+
+            try {
+                const res = await fetch(NMBA_API_BASE + '/submit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ items: items })
+                });
+                const json = await res.json();
+                if (!res.ok) throw new Error((json && (json.detail || json.error || json.message)) || ('HTTP ' + res.status));
+                const list = Array.isArray(json.submitted) ? json.submitted : [];
+                statusEl.innerHTML = `<span style="color:#15803d;">✅ Submitted ${list.length} item(s) to NMBA!</span>`;
+                submitResEl.innerHTML = `
+                    <div style="border:1.5px solid #86efac; background:#f0fdf4; border-radius:12px; padding:12px 14px;">
+                        <div style="font-weight:800; color:#166534; font-size:0.88rem; margin-bottom:8px;">Submission Confirmation</div>
+                        <table style="width:100%; border-collapse:collapse; font-size:0.82rem;">
+                            <thead><tr style="text-align:left; border-bottom:1px solid #bbf7d0;"><th style="padding:5px;">Post No.</th><th style="padding:5px;">Activity ID</th><th style="padding:5px;">Status</th></tr></thead>
+                            <tbody>
+                                ${list.map(r => `<tr style="border-bottom:1px solid #dcfce7;"><td style="padding:5px; font-weight:700;">${r.post_no}</td><td style="padding:5px;">${r.activity_id}</td><td style="padding:5px; font-weight:700; color:#15803d;">${r.status}</td></tr>`).join('')}
+                            </tbody>
+                        </table>
+                    </div>`;
+            } catch (err) {
+                statusEl.innerHTML = `<span style="color:#dc2626;">❌ Submit Error: ${err.message || err}</span>`;
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.style.opacity = '1';
+                submitBtn.textContent = '✅ Submit Selected to NMBA';
+            }
+        }
     </script>
 </body>
 </html>
