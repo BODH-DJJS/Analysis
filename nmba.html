@@ -275,28 +275,44 @@
                     const actsHtml = acts.length === 0
                         ? '<div style="font-size:0.84rem; color:#94a3b8; margin-top:6px;">No activities detected.</div>'
                         : acts.map((act, aIdx) => {
-                            const photos = Array.isArray(act.photo_names) ? act.photo_names.join(', ') : '';
+                            const pList = Array.isArray(act.photo_names) ? act.photo_names : [];
                             return `
-                                <label class="act-label">
-                                    <input type="checkbox" class="nmba-chk" data-p="${pIdx}" data-a="${aIdx}" checked style="width:18px; height:18px; margin-top:2px; cursor:pointer;" />
-                                    <div style="min-width:0; flex:1; font-size:0.85rem;">
-                                        <div style="font-weight:800; color:#0f172a;">[ID: ${act.activity_id}] ${act.activity_name || ''}</div>
-                                        ${photos ? `<div style="color:#475569; font-size:0.78rem; margin-top:2px;">📸 ${photos}</div>` : ''}
-                                    </div>
-                                </label>`;
+                                <div class="act-label" style="justify-content:space-between; align-items:center;">
+                                    <label style="display:flex; align-items:flex-start; gap:10px; flex:1; min-width:0; cursor:pointer;">
+                                        <input type="checkbox" class="nmba-chk" data-p="${pIdx}" data-a="${aIdx}" checked style="width:18px; height:18px; margin-top:2px; cursor:pointer; flex-shrink:0;" />
+                                        <div style="min-width:0; flex:1; font-size:0.85rem;">
+                                            <div style="font-weight:800; color:#0f172a;">[ID: ${act.activity_id}] ${act.activity_name || ''}</div>
+                                            <div style="color:#475569; font-size:0.78rem; margin-top:2px;">📸 ${pList.length} photo(s) selected</div>
+                                        </div>
+                                    </label>
+                                    <button type="button" onclick="openPhotosModal(${pIdx}, ${aIdx})"
+                                            style="padding:6px 12px; background:#eef2ff; color:#3730a3; border:1px solid #c7d2fe; border-radius:8px; font-size:0.78rem; font-weight:700; cursor:pointer; white-space:nowrap; flex-shrink:0;">
+                                        👁️ View Photos
+                                    </button>
+                                </div>`;
                         }).join('');
+
+                    const driveBtn = post.folder_url
+                        ? `<a href="${post.folder_url}" target="_blank" style="display:inline-flex; align-items:center; gap:5px; padding:4px 11px; background:#ecfdf5; color:#047857; border:1px solid #6ee7b7; border-radius:8px; font-size:0.78rem; font-weight:700; text-decoration:none;">📁 Open Drive Photos Folder</a>`
+                        : '';
 
                     return `
                         <div class="post-card">
-                            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-                                <div style="font-weight:800; font-size:1.02rem; color:#0f172a;">Post #${post.post_no} • ${post.branch || ''} (${post.state || ''})</div>
-                                <div style="font-size:0.82rem; font-weight:700; color:#4f46e5; background:#eef2ff; padding:3px 10px; border-radius:999px;">📅 ${post.date || ''}</div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                                <div style="font-weight:800; font-size:1.04rem; color:#0f172a;">Post #${post.post_no} • ${post.branch || ''} (${post.state || ''})</div>
+                                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                    ${driveBtn}
+                                    <span style="font-size:0.8rem; font-weight:700; color:#4f46e5; background:#eef2ff; padding:4px 10px; border-radius:999px;">📅 ${post.date || ''}</span>
+                                </div>
                             </div>
-                            <div style="font-size:0.83rem; color:#334155; display:flex; flex-wrap:wrap; gap:14px; margin-bottom:8px;">
-                                <span>👨 Male: <strong>${post.male ?? 0}</strong></span>
-                                <span>👩 Female: <strong>${post.female ?? 0}</strong></span>
-                                <span>🧒 Children: <strong>${post.children ?? 0}</strong></span>
-                                <span>📍 Lat/Lng: <strong>${post.lat || '-'}, ${post.lng || '-'}</strong></span>
+                            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:8px 14px; font-size:0.8rem; color:#334155; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; margin-bottom:10px;">
+                                <div><strong>Venue:</strong> ${post.venue || '-'}</div>
+                                <div><strong>Campaign / Subject:</strong> ${post.subject || '-'}</div>
+                                <div><strong>Program Type:</strong> ${post.col_w || '-'}</div>
+                                <div><strong>Sheet Activities:</strong> ${post.col_t || '-'}</div>
+                                <div><strong>Beneficiaries:</strong> Male <strong>${post.male ?? 0}</strong> • Female <strong>${post.female ?? 0}</strong> • Children <strong>${post.children ?? 0}</strong></div>
+                                <div><strong>Lat / Lng:</strong> ${post.lat || '-'}, ${post.lng || '-'}</div>
+                                ${post.geo_addr ? `<div style="grid-column:1 / -1;"><strong>Geo Address:</strong> ${post.geo_addr}</div>` : ''}
                             </div>
                             ${post.photo_summary ? `<div style="font-size:0.81rem; color:#475569; background:#f1f5f9; padding:8px 11px; border-radius:8px; margin-bottom:8px;"><strong>Photo Summary:</strong> ${post.photo_summary}</div>` : ''}
                             <div>${actsHtml}</div>
@@ -379,6 +395,45 @@
                 submitBtn.disabled = false;
             }
         }
+
+        function openPhotosModal(pIdx, aIdx) {
+            const post = lastPosts[pIdx];
+            if (!post) return;
+            const act = (post.activities || [])[aIdx];
+            if (!act) return;
+            const pList = Array.isArray(act.photo_names) ? act.photo_names : [];
+            document.getElementById('photosModalTitle').textContent = `Post #${post.post_no} — [ID: ${act.activity_id}] ${act.activity_name || ''}`;
+            const driveLinkEl = document.getElementById('photosModalDriveLink');
+            if (post.folder_url) {
+                driveLinkEl.href = post.folder_url;
+                driveLinkEl.style.display = 'inline-flex';
+            } else {
+                driveLinkEl.style.display = 'none';
+            }
+            const listEl = document.getElementById('photosModalList');
+            listEl.innerHTML = pList.length === 0
+                ? '<div style="color:#64748b; font-size:0.86rem;">No photo names listed for this activity.</div>'
+                : pList.map((name, idx) => `<div style="display:flex; align-items:center; gap:8px; padding:7px 10px; border:1px solid #e2e8f0; border-radius:8px; background:#f8fafc; font-size:0.84rem; margin-bottom:6px;"><span style="font-weight:800; color:#4f46e5;">${idx + 1}.</span><span>📸 ${name}</span></div>`).join('');
+            document.getElementById('photosPreviewModal').style.display = 'flex';
+        }
+        function closePhotosModal() {
+            document.getElementById('photosPreviewModal').style.display = 'none';
+        }
     </script>
+
+    <!-- View Activity Photos Modal -->
+    <div id="photosPreviewModal" style="display:none; position:fixed; z-index:200; inset:0; background:rgba(15,23,42,0.72); backdrop-filter:blur(4px); justify-content:center; align-items:center; padding:16px;" onclick="if(event.target===this) closePhotosModal()">
+        <div style="background:#fff; border-radius:16px; width:100%; max-width:540px; max-height:82vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 24px 48px rgba(0,0,0,0.32);">
+            <div style="background:linear-gradient(135deg,#4f46e5,#0d9488); color:#fff; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                <div id="photosModalTitle" style="font-weight:800; font-size:0.95rem;">Photos to Submit</div>
+                <button type="button" onclick="closePhotosModal()" style="background:rgba(255,255,255,0.2); border:none; color:#fff; width:28px; height:28px; border-radius:50%; cursor:pointer; font-size:1rem;">✕</button>
+            </div>
+            <div style="padding:16px 18px; overflow-y:auto; flex:1;" id="photosModalList"></div>
+            <div style="padding:12px 18px; background:#f8fafc; border-top:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                <a id="photosModalDriveLink" href="#" target="_blank" style="display:inline-flex; align-items:center; gap:5px; padding:7px 13px; background:#ecfdf5; color:#047857; border:1px solid #6ee7b7; border-radius:8px; font-size:0.8rem; font-weight:700; text-decoration:none;">📁 Open Drive Folder</a>
+                <button type="button" onclick="closePhotosModal()" style="padding:7px 16px; background:#e2e8f0; color:#334155; border:none; border-radius:8px; font-weight:700; cursor:pointer;">Close</button>
+            </div>
+        </div>
+    </div>
 </body>
 </html>
