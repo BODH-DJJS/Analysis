@@ -117,15 +117,9 @@
                 <p>Enter Post Number(s) to analyze photos &amp; activities, review them, and submit selected items to NMBA.</p>
             </div>
             <div class="body">
-                <div class="input-row">
+                <div class="input-row" style="margin-bottom:16px;">
                     <input type="text" id="postInput" class="txt-input" placeholder="e.g. 902  or  233-240  or  233,235,904" onkeydown="if(event.key==='Enter') runAnalyze()" />
                     <button type="button" id="analyzeBtn" class="btn btn-primary" onclick="runAnalyze()">🔍 Analyze Posts</button>
-                </div>
-                <div class="fmt-bar">
-                    <strong style="color:#334155;">Formats:</strong>
-                    <span>• Single: <span class="fmt-code">902</span></span>
-                    <span>• Range: <span class="fmt-code">233-240</span></span>
-                    <span>• Multiple: <span class="fmt-code">233,235,904</span></span>
                 </div>
 
                 <!-- Live Progress Panel -->
