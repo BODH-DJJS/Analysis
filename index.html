@@ -1906,8 +1906,8 @@
             <table id="dataTable">
                 <thead>
                     <tr>
-                        <th onclick="sortMainTable('postNo')" style="cursor:pointer; user-select:none; white-space:nowrap;" title="Sort by Post No.">Post No. <span id="sortIcon_postNo">⇅</span></th>
-                        <th onclick="sortMainTable('date')" style="cursor:pointer; user-select:none;" title="Sort by Date">Date <span id="sortIcon_date">▼</span></th>
+                        <th onclick="sortMainTable('postNo')" style="cursor:pointer; user-select:none; white-space:nowrap;" title="Sort by Post No.">Post No. <span id="sortIcon_postNo">▼</span></th>
+                        <th onclick="sortMainTable('date')" style="cursor:pointer; user-select:none;" title="Sort by Date">Date <span id="sortIcon_date">⇅</span></th>
                         <th onclick="sortMainTable('state')" style="cursor:pointer; user-select:none;" title="Sort by State">State <span id="sortIcon_state">⇅</span></th>
                         <th onclick="sortMainTable('branch')" style="cursor:pointer; user-select:none;" title="Sort by Branch">Branch <span id="sortIcon_branch">⇅</span></th>
                         <th onclick="sortMainTable('venue')" style="cursor:pointer; user-select:none;" title="Sort by Venue/Address">Venue/Address <span id="sortIcon_venue">⇅</span></th>
@@ -3974,7 +3974,7 @@
         // Table pagination configuration
         let tableCurrentPage = 1;
         const TABLE_PAGE_SIZE = 100;
-        let tableSortCol = 'date';
+        let tableSortCol = 'postNo';
         let tableSortDir = 'desc';
 
         function sortMainTable(col) {
