@@ -152,7 +152,8 @@
     </div>
 
     <script>
-        const NMBA_API_BASE = 'https://award-bernard-statutes-cloud.trycloudflare.com';
+        const NMBA_ANALYZE_BASE = 'https://nmba-api-1078219993065.asia-south1.run.app';
+        const NMBA_SUBMIT_BASE = 'https://award-bernard-statutes-cloud.trycloudflare.com';
         let lastPosts = [];
         let progressTimerId = null;
         let elapsedTimerId = null;
@@ -248,7 +249,7 @@
             ]);
 
             try {
-                const res = await fetch(NMBA_API_BASE + '/analyze', {
+                const res = await fetch(NMBA_ANALYZE_BASE + '/analyze', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ post_input: input })
@@ -400,7 +401,7 @@
                     stEl.style.color = '#4f46e5';
                     stEl.textContent = attempt === 1 ? '⏳ Submitting...' : `🔄 Retrying (${attempt}/3)...`;
                     try {
-                        const res = await fetch(NMBA_API_BASE + '/submit', {
+                        const res = await fetch(NMBA_SUBMIT_BASE + '/submit', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({ items: [it] })
