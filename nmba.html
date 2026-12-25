@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NMBA Report — BODH DJJS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #f0fdfa 0%, #eef2ff 50%, #f8fafc 100%);
+            min-height: 100vh;
+            padding: 24px 14px 48px;
+            color: #0f172a;
+        }
+        .wrap { max-width: 920px; margin: 0 auto; }
+        .card {
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px -12px rgba(15, 23, 42, 0.14);
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        .hdr {
+            background: linear-gradient(135deg, #0f766e 0%, #0d9488 60%, #4f46e5 100%);
+            color: #ffffff;
+            padding: 24px 26px;
+        }
+        .hdr h1 { font-size: 1.55rem; font-weight: 800; margin-bottom: 4px; }
+        .hdr p { font-size: 0.88rem; color: rgba(255,255,255,0.9); }
+        .body { padding: 22px 24px; }
+        .input-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+        .txt-input {
+            flex: 1; min-width: 240px; padding: 12px 15px;
+            border: 1.5px solid #cbd5e1; border-radius: 12px;
+            font-size: 0.95rem; font-family: inherit; outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .txt-input:focus { border-color: #0d9488; box-shadow: 0 0 0 4px rgba(13,148,136,0.14); }
+        .btn {
+            padding: 12px 22px; border: none; border-radius: 12px;
+            font-family: inherit; font-size: 0.92rem; font-weight: 800;
+            cursor: pointer; transition: transform 0.15s, opacity 0.15s;
+        }
+        .btn:hover:not(:disabled) { transform: translateY(-1px); }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-primary { background: linear-gradient(135deg, #4f46e5, #4338ca); color: #fff; }
+        .btn-teal { background: linear-gradient(135deg, #0f766e, #0d9488); color: #fff; }
+        .fmt-bar {
+            display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+            font-size: 0.8rem; color: #475569; background: #f8fafc;
+            border: 1px solid #e2e8f0; border-radius: 10px; padding: 9px 13px; margin-bottom: 16px;
+        }
+        .fmt-code {
+            background: #eef2ff; color: #3730a3; padding: 2px 7px;
+            border-radius: 5px; font-weight: 700; font-family: monospace;
+        }
+        /* Live Progress Panel */
+        .progress-panel {
+            display: none;
+            background: #f0fdfa;
+            border: 1.5px solid #99f6e4;
+            border-radius: 14px;
+            padding: 18px 20px;
+            margin-bottom: 18px;
+        }
+        .progress-top {
+            display: flex; justify-content: space-between; align-items: center;
+            gap: 10px; margin-bottom: 10px; flex-wrap: wrap;
+        }
+        .progress-title { font-size: 0.95rem; font-weight: 800; color: #0f766e; }
+        .progress-pct { font-size: 1.1rem; font-weight: 800; color: #0f766e; }
+        .progress-track {
+            width: 100%; height: 14px; background: #ccfbf1;
+            border-radius: 999px; overflow: hidden; margin-bottom: 10px;
+        }
+        .progress-fill {
+            height: 100%; width: 0%;
+            background: linear-gradient(90deg, #0d9488, #4f46e5);
+            border-radius: 999px;
+            transition: width 0.5s ease;
+        }
+        .progress-meta {
+            display: flex; justify-content: space-between; flex-wrap: wrap;
+            gap: 8px; font-size: 0.8rem; color: #475569; font-weight: 600;
+        }
+        .steps-list { margin-top: 10px; display: flex; flex-direction: column; gap: 5px; font-size: 0.82rem; color: #475569; }
+        .step-item.active { color: #0f766e; font-weight: 700; }
+        .step-item.done { color: #15803d; font-weight: 700; }
+        /* Result Cards */
+        .post-card {
+            border: 1px solid #cbd5e1; border-top: 4px solid #0d9488;
+            border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; background: #fff;
+        }
+        .act-label {
+            display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px;
+            border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc;
+            margin-top: 8px; cursor: pointer;
+        }
+        .status-msg { font-size: 0.88rem; font-weight: 700; margin-bottom: 12px; }
+        .confirm-box {
+            border: 1.5px solid #86efac; background: #f0fdf4;
+            border-radius: 14px; padding: 16px 18px; margin-top: 16px;
+        }
+        table { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-top: 8px; }
+        th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #dcfce7; }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="card">
+            <div class="hdr">
+                <h1>📤 NMBA Report</h1>
+                <p>Enter Post Number(s) to analyze photos &amp; activities, review them, and submit selected items to NMBA.</p>
+            </div>
+            <div class="body">
+                <div class="input-row">
+                    <input type="text" id="postInput" class="txt-input" placeholder="e.g. 902  or  233-240  or  233,235,904" onkeydown="if(event.key==='Enter') runAnalyze()" />
+                    <button type="button" id="analyzeBtn" class="btn btn-primary" onclick="runAnalyze()">🔍 Analyze Posts</button>
+                </div>
+                <div class="fmt-bar">
+                    <strong style="color:#334155;">Formats:</strong>
+                    <span>• Single: <span class="fmt-code">902</span></span>
+                    <span>• Range: <span class="fmt-code">233-240</span></span>
+                    <span>• Multiple: <span class="fmt-code">233,235,904</span></span>
+                </div>
+
+                <!-- Live Progress Panel -->
+                <div class="progress-panel" id="progressPanel">
+                    <div class="progress-top">
+                        <span class="progress-title" id="progressTitle">Working on your request...</span>
+                        <span class="progress-pct" id="progressPct">0%</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <div class="progress-meta">
+                        <span id="progressHint">Please keep this page open while it runs.</span>
+                        <span id="progressTimer">Elapsed: 0s</span>
+                    </div>
+                    <div class="steps-list" id="stepsList"></div>
+                </div>
+
+                <div class="status-msg" id="statusMsg"></div>
+                <div id="resultsContainer"></div>
+
+                <div id="submitBar" style="display:none; margin-top:16px; padding-top:16px; border-top:1px solid #e2e8f0; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                    <span style="font-size:0.84rem; color:#475569; font-weight:600;">Uncheck any activity you don't want to submit.</span>
+                    <button type="button" id="submitBtn" class="btn btn-teal" onclick="submitSelected()">✅ Submit Selected to NMBA</button>
+                </div>
+
+                <div id="confirmContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const NMBA_API_BASE = 'https://nmba-api-1078219993065.asia-south1.run.app';
+        let lastPosts = [];
+        let progressTimerId = null;
+        let elapsedTimerId = null;
+
+        function startProgress(title, steps) {
+            const panel = document.getElementById('progressPanel');
+            const titleEl = document.getElementById('progressTitle');
+            const pctEl = document.getElementById('progressPct');
+            const fillEl = document.getElementById('progressFill');
+            const timerEl = document.getElementById('progressTimer');
+            const listEl = document.getElementById('stepsList');
+
+            stopProgress();
+            panel.style.display = 'block';
+            titleEl.textContent = title;
+            let pct = 5;
+            const startTime = Date.now();
+            pctEl.textContent = pct + '%';
+            fillEl.style.width = pct + '%';
+            timerEl.textContent = 'Elapsed: 0s';
+
+            function renderSteps(currentPct) {
+                listEl.innerHTML = steps.map(s => {
+                    const cls = currentPct >= s.doneAt ? 'done' : (currentPct >= s.startAt ? 'active' : '');
+                    const icon = currentPct >= s.doneAt ? '✅' : (currentPct >= s.startAt ? '⏳' : '⚪');
+                    return `<div class="step-item ${cls}">${icon} ${s.label}</div>`;
+                }).join('');
+            }
+            renderSteps(pct);
+
+            elapsedTimerId = setInterval(() => {
+                const secs = Math.floor((Date.now() - startTime) / 1000);
+                timerEl.textContent = `Elapsed: ${secs}s`;
+            }, 1000);
+
+            progressTimerId = setInterval(() => {
+                if (pct < 92) {
+                    pct += pct < 40 ? 6 : (pct < 75 ? 3 : 1);
+                    if (pct > 92) pct = 92;
+                    pctEl.textContent = pct + '%';
+                    fillEl.style.width = pct + '%';
+                    renderSteps(pct);
+                }
+            }, 900);
+        }
+
+        function finishProgress(success, message) {
+            stopProgress();
+            const pctEl = document.getElementById('progressPct');
+            const fillEl = document.getElementById('progressFill');
+            const titleEl = document.getElementById('progressTitle');
+            const hintEl = document.getElementById('progressHint');
+            if (success) {
+                pctEl.textContent = '100%';
+                fillEl.style.width = '100%';
+                titleEl.textContent = message || 'Completed!';
+                hintEl.textContent = 'Everything finished successfully.';
+            } else {
+                titleEl.textContent = message || 'Something went wrong';
+                hintEl.textContent = 'Please check the message below and try again.';
+            }
+        }
+
+        function stopProgress() {
+            if (progressTimerId) { clearInterval(progressTimerId); progressTimerId = null; }
+            if (elapsedTimerId) { clearInterval(elapsedTimerId); elapsedTimerId = null; }
+        }
+
+        async function runAnalyze() {
+            const input = (document.getElementById('postInput').value || '').trim();
+            const statusEl = document.getElementById('statusMsg');
+            const resultsEl = document.getElementById('resultsContainer');
+            const confirmEl = document.getElementById('confirmContainer');
+            const submitBar = document.getElementById('submitBar');
+            const analyzeBtn = document.getElementById('analyzeBtn');
+
+            if (!input) {
+                statusEl.innerHTML = '<span style="color:#dc2626;">⚠️ Please enter at least one Post Number.</span>';
+                return;
+            }
+
+            analyzeBtn.disabled = true;
+            resultsEl.innerHTML = '';
+            confirmEl.innerHTML = '';
+            submitBar.style.display = 'none';
+            statusEl.innerHTML = '';
+
+            startProgress('Analyzing your post(s)...', [
+                { label: 'Connecting to NMBA service', startAt: 0, doneAt: 15 },
+                { label: 'Reading Post details & folder links', startAt: 15, doneAt: 40 },
+                { label: 'Scanning photos & identifying activities', startAt: 40, doneAt: 78 },
+                { label: 'Preparing summary for your review', startAt: 78, doneAt: 100 }
+            ]);
+
+            try {
+                const res = await fetch(NMBA_API_BASE + '/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ post_input: input })
+                });
+                const json = await res.json();
+                if (!res.ok) throw new Error((json && (json.detail || json.error || json.message)) || ('HTTP ' + res.status));
+                lastPosts = Array.isArray(json.posts) ? json.posts : [];
+
+                finishProgress(true, 'Analysis complete!');
+                if (lastPosts.length === 0) {
+                    statusEl.innerHTML = '<span style="color:#b45309;">ℹ️ No posts found for that input.</span>';
+                    return;
+                }
+
+                statusEl.innerHTML = `<span style="color:#15803d;">✅ Found ${lastPosts.length} post(s). Review the activities below and click "Submit Selected to NMBA".</span>`;
+                resultsEl.innerHTML = lastPosts.map((post, pIdx) => {
+                    const acts = Array.isArray(post.activities) ? post.activities : [];
+                    const actsHtml = acts.length === 0
+                        ? '<div style="font-size:0.84rem; color:#94a3b8; margin-top:6px;">No activities detected.</div>'
+                        : acts.map((act, aIdx) => {
+                            const photos = Array.isArray(act.photo_names) ? act.photo_names.join(', ') : '';
+                            return `
+                                <label class="act-label">
+                                    <input type="checkbox" class="nmba-chk" data-p="${pIdx}" data-a="${aIdx}" checked style="width:18px; height:18px; margin-top:2px; cursor:pointer;" />
+                                    <div style="min-width:0; flex:1; font-size:0.85rem;">
+                                        <div style="font-weight:800; color:#0f172a;">[ID: ${act.activity_id}] ${act.activity_name || ''}</div>
+                                        ${photos ? `<div style="color:#475569; font-size:0.78rem; margin-top:2px;">📸 ${photos}</div>` : ''}
+                                    </div>
+                                </label>`;
+                        }).join('');
+
+                    return `
+                        <div class="post-card">
+                            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                                <div style="font-weight:800; font-size:1.02rem; color:#0f172a;">Post #${post.post_no} • ${post.branch || ''} (${post.state || ''})</div>
+                                <div style="font-size:0.82rem; font-weight:700; color:#4f46e5; background:#eef2ff; padding:3px 10px; border-radius:999px;">📅 ${post.date || ''}</div>
+                            </div>
+                            <div style="font-size:0.83rem; color:#334155; display:flex; flex-wrap:wrap; gap:14px; margin-bottom:8px;">
+                                <span>👨 Male: <strong>${post.male ?? 0}</strong></span>
+                                <span>👩 Female: <strong>${post.female ?? 0}</strong></span>
+                                <span>🧒 Children: <strong>${post.children ?? 0}</strong></span>
+                                <span>📍 Lat/Lng: <strong>${post.lat || '-'}, ${post.lng || '-'}</strong></span>
+                            </div>
+                            ${post.photo_summary ? `<div style="font-size:0.81rem; color:#475569; background:#f1f5f9; padding:8px 11px; border-radius:8px; margin-bottom:8px;"><strong>Photo Summary:</strong> ${post.photo_summary}</div>` : ''}
+                            <div>${actsHtml}</div>
+                        </div>`;
+                }).join('');
+
+                submitBar.style.display = 'flex';
+            } catch (err) {
+                finishProgress(false, 'Analysis failed');
+                statusEl.innerHTML = `<span style="color:#dc2626;">❌ Error: ${err.message || err}</span>`;
+            } finally {
+                analyzeBtn.disabled = false;
+            }
+        }
+
+        async function submitSelected() {
+            const statusEl = document.getElementById('statusMsg');
+            const confirmEl = document.getElementById('confirmContainer');
+            const submitBtn = document.getElementById('submitBtn');
+            const checked = Array.from(document.querySelectorAll('.nmba-chk:checked'));
+
+            if (checked.length === 0) {
+                statusEl.innerHTML = '<span style="color:#dc2626;">⚠️ Please keep at least one activity checked to submit.</span>';
+                return;
+            }
+
+            const items = checked.map(chk => {
+                const post = lastPosts[parseInt(chk.dataset.p, 10)];
+                const act = (post.activities || [])[parseInt(chk.dataset.a, 10)];
+                return {
+                    post_no: post.post_no,
+                    state: post.state,
+                    branch: post.branch,
+                    activity_id: act.activity_id,
+                    date_iso: post.date,
+                    male: post.male,
+                    female: post.female,
+                    lat: post.lat,
+                    lng: post.lng,
+                    geo_addr: post.geo_addr,
+                    folder_url: post.folder_url,
+                    photo_names: act.photo_names
+                };
+            });
+
+            submitBtn.disabled = true;
+            confirmEl.innerHTML = '';
+            startProgress(`Submitting ${items.length} activity item(s) to NMBA...`, [
+                { label: 'Preparing selected activities', startAt: 0, doneAt: 20 },
+                { label: 'Sending data to NMBA portal', startAt: 20, doneAt: 75 },
+                { label: 'Confirming submission status', startAt: 75, doneAt: 100 }
+            ]);
+
+            try {
+                const res = await fetch(NMBA_API_BASE + '/submit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ items: items })
+                });
+                const json = await res.json();
+                if (!res.ok) throw new Error((json && (json.detail || json.error || json.message)) || ('HTTP ' + res.status));
+                const list = Array.isArray(json.submitted) ? json.submitted : [];
+
+                finishProgress(true, 'Submission complete!');
+                statusEl.innerHTML = `<span style="color:#15803d;">✅ Successfully submitted ${list.length} item(s) to NMBA!</span>`;
+                confirmEl.innerHTML = `
+                    <div class="confirm-box">
+                        <div style="font-weight:800; color:#166534; font-size:0.95rem;">Submission Confirmation</div>
+                        <table>
+                            <thead><tr><th>Post No.</th><th>Activity ID</th><th>Status</th></tr></thead>
+                            <tbody>
+                                ${list.map(r => `<tr><td style="font-weight:700;">${r.post_no}</td><td>${r.activity_id}</td><td style="font-weight:700; color:#15803d;">${r.status}</td></tr>`).join('')}
+                            </tbody>
+                        </table>
+                    </div>`;
+            } catch (err) {
+                finishProgress(false, 'Submission failed');
+                statusEl.innerHTML = `<span style="color:#dc2626;">❌ Submit Error: ${err.message || err}</span>`;
+            } finally {
+                submitBtn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
