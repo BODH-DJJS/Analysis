@@ -1906,7 +1906,7 @@
             <table id="dataTable">
                 <thead>
                     <tr>
-                        <th style="white-space:nowrap;">Post No.</th>
+                        <th onclick="sortMainTable('postNo')" style="cursor:pointer; user-select:none; white-space:nowrap;" title="Sort by Post No.">Post No. <span id="sortIcon_postNo">⇅</span></th>
                         <th onclick="sortMainTable('date')" style="cursor:pointer; user-select:none;" title="Sort by Date">Date <span id="sortIcon_date">▼</span></th>
                         <th onclick="sortMainTable('state')" style="cursor:pointer; user-select:none;" title="Sort by State">State <span id="sortIcon_state">⇅</span></th>
                         <th onclick="sortMainTable('branch')" style="cursor:pointer; user-select:none;" title="Sort by Branch">Branch <span id="sortIcon_branch">⇅</span></th>
@@ -3982,9 +3982,9 @@
                 tableSortDir = (tableSortDir === 'asc') ? 'desc' : 'asc';
             } else {
                 tableSortCol = col;
-                tableSortDir = (col === 'date' || col === 'beneficiaries') ? 'desc' : 'asc';
+                tableSortDir = (col === 'date' || col === 'beneficiaries' || col === 'postNo') ? 'desc' : 'asc';
             }
-            const cols = ['date', 'state', 'branch', 'venue', 'beneficiaries', 'programType'];
+            const cols = ['postNo', 'date', 'state', 'branch', 'venue', 'beneficiaries', 'programType'];
             cols.forEach(c => {
                 const el = document.getElementById('sortIcon_' + c);
                 if (el) {
@@ -4001,7 +4001,10 @@
             
             const dir = (tableSortDir === 'asc') ? 1 : -1;
             const sortedData = [...filteredData].sort((a, b) => {
-                if (tableSortCol === 'date') {
+                if (tableSortCol === 'postNo') {
+                    const getP = (r) => parseInt(String(r['Sr. No.'] || r['Sr No'] || r['Sr.No.'] || r['S.No.'] || r['S.No'] || r['S No'] || r['Post No'] || r['Serial No'] || r['Sl. No.'] || r['Sl No'] || r[Object.keys(r)[0]] || '0').replace(/[^0-9]/g, ''), 10) || 0;
+                    return (getP(a) - getP(b)) * dir;
+                } else if (tableSortCol === 'date') {
                     const dateA = parseDate(a['Full Date'] || a.Date);
                     const dateB = parseDate(b['Full Date'] || b.Date);
                     return (dateA - dateB) * dir;
