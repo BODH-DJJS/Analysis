@@ -320,13 +320,13 @@ function submitReport(formData) {
         rowData.push(timeString || '');
       }
       else if (h.indexOf('पुरुष / Male') > -1) {
-        rowData.push(formData.male || '');
+        rowData.push(m);
       }
       else if (h.indexOf('महिलाएं / Female') > -1) {
-        rowData.push(formData.female || '');
+        rowData.push(f);
       }
       else if (h.indexOf('बच्चे') > -1) {
-        rowData.push(formData.children || '');
+        rowData.push(c);
       }
       else if (h.indexOf('आयोजक / Organizer') > -1) {
         rowData.push(formData.organizer || '');
