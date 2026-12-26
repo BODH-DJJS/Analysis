@@ -258,13 +258,33 @@
             ]);
 
             try {
-                const res = await fetch(NMBA_ANALYZE_BASE + '/analyze', {
+                // Use async start + status polling so large folders never hit Cloud Run's 300s timeout
+                const startRes = await fetch(NMBA_ANALYZE_BASE + '/analyze/start', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ post_input: input })
                 });
-                const json = await res.json();
-                if (!res.ok) throw new Error((json && (json.detail || json.error || json.message)) || ('HTTP ' + res.status));
+                const startJson = await startRes.json();
+                if (!startRes.ok || !startJson.job_id) {
+                    throw new Error((startJson && (startJson.detail || startJson.error)) || ('HTTP ' + startRes.status));
+                }
+                const jobId = startJson.job_id;
+                const titleEl = document.getElementById('progressTitle');
+                const hintEl = document.getElementById('progressHint');
+
+                let json = null;
+                while (true) {
+                    await new Promise(r => setTimeout(r, 2000));
+                    const stRes = await fetch(NMBA_ANALYZE_BASE + '/analyze/status/' + encodeURIComponent(jobId));
+                    const stJson = await stRes.json();
+                    if (!stRes.ok) throw new Error((stJson && (stJson.detail || stJson.error)) || ('HTTP ' + stRes.status));
+                    if (stJson.message) titleEl.textContent = stJson.message;
+                    if (Array.isArray(stJson.logs) && stJson.logs.length > 0) {
+                        hintEl.textContent = stJson.logs.slice(-3).join('  •  ');
+                    }
+                    if (stJson.status === 'done') { json = stJson; break; }
+                    if (stJson.status === 'error') throw new Error(stJson.error || 'Analysis failed');
+                }
                 lastPosts = Array.isArray(json.posts) ? json.posts : [];
 
                 finishProgress(true, 'Analysis complete!');
@@ -333,15 +353,15 @@
         }
 
         function fillViaExtension() {
-            const checked = Array.from(document.querySelectorAll('.nmba-act-cb:checked'));
+            const checked = Array.from(document.querySelectorAll('.nmba-chk:checked'));
             const statusEl = document.getElementById('statusMsg');
             if (checked.length === 0) {
                 statusEl.innerHTML = '<span style="color:#d97706;">⚠️ Please select at least one activity to fill.</span>';
                 return;
             }
             const firstCb = checked[0];
-            const post = lastPosts[parseInt(firstCb.dataset.pidx, 10)];
-            const act = post.activities[parseInt(firstCb.dataset.aidx, 10)];
+            const post = lastPosts[parseInt(firstCb.dataset.p, 10)];
+            const act = post.activities[parseInt(firstCb.dataset.a, 10)];
             const item = {
                 post_no: post.post_no,
                 state: post.state,
