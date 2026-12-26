@@ -135,8 +135,12 @@
           </div>
 
           <div class="field">
-            <label><span class="hi">दिनांक</span> / Date <span class="req">*</span></label>
+            <label><span class="hi">दिनांक से</span> / Date From <span class="req">*</span></label>
             <input type="text" id="date" required placeholder="DD/MM/YYYY">
+          </div>
+          <div class="field">
+            <label><span class="hi">दिनांक तक</span> / Date To <span style="font-size:0.75em;color:#64748b;">(Optional — for multi-day event)</span></label>
+            <input type="text" id="dateTo" placeholder="Same as Date From if blank">
           </div>
           <div class="field">
             <label><span class="hi">राज्य</span> / State <span class="req">*</span></label>
@@ -381,6 +385,13 @@
         maxDate: 'today',
         disableMobile: true
       });
+      flatpickr('#dateTo', {
+        altInput: true,
+        altFormat: 'd-M-Y',
+        dateFormat: 'Y-m-d',
+        maxDate: 'today',
+        disableMobile: true
+      });
     }
 
     function populateBranches() {
@@ -550,6 +561,7 @@
         email: passedEmail,
         executingTeam: document.getElementById('executingTeam').value,
         date: document.getElementById('date').value,
+        dateTo: document.getElementById('dateTo').value,
         state: document.getElementById('state').value,
         branch: document.getElementById('branch').value,
         venue: document.getElementById('venue').value,

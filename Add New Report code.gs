@@ -283,39 +283,62 @@ function submitReport(formData) {
     // Format time range
     var timeString = formatTimeRange(formData.timeFrom, formData.timeTo);
 
-    var rowData = [];
-    for (var i = 0; i < headers.length; i++) {
-      var h = headers[i].toString().trim();
+    // Build list of dates (supports multi-day events from Date From to Date To)
+    var datesList = [];
+    if (formData.date) {
+      var startD = new Date(formData.date + 'T00:00:00');
+      var endD = formData.dateTo ? new Date(formData.dateTo + 'T00:00:00') : startD;
+      if (isNaN(endD.getTime()) || endD < startD) endD = startD;
+      var curD = new Date(startD.getTime());
+      var guard = 0;
+      while (curD <= endD && guard < 60) {
+        var yy = curD.getFullYear();
+        var mm = String(curD.getMonth() + 1);
+        if (mm.length < 2) mm = '0' + mm;
+        var dd = String(curD.getDate());
+        if (dd.length < 2) dd = '0' + dd;
+        datesList.push(yy + '-' + mm + '-' + dd);
+        curD.setDate(curD.getDate() + 1);
+        guard++;
+      }
+    }
+    if (datesList.length === 0) datesList.push(formData.date || '');
 
-      if (h === 'Timestamp') {
-        rowData.push(new Date());
-      }
-      else if (h === 'Email Address') {
-        rowData.push(autoEmail);
-      }
-      else if (h.indexOf('कार्यकारी टीम') > -1 || h.indexOf('Executing Team') > -1) {
-        rowData.push(formData.executingTeam || '');
-      }
-      else if (h === 'राज्य | State') {
-        rowData.push(formData.state || '');
-      }
-      // Match the correct state-specific branch column
-      else if (h.indexOf('शाखा | Branch') > -1) {
-        if (h.indexOf('(' + formData.state + ')') > -1) {
-          rowData.push(formData.branch || '');
-        } else {
-          rowData.push('');
+    for (var dIdx = 0; dIdx < datesList.length; dIdx++) {
+      var currentDateStr = datesList[dIdx];
+      var rowData = [];
+      for (var i = 0; i < headers.length; i++) {
+        var h = headers[i].toString().trim();
+
+        if (h === 'Timestamp') {
+          rowData.push(new Date());
         }
-      }
-      else if (h.indexOf('स्थान | Venue') > -1) {
-        rowData.push(formData.venue || '');
-      }
-      else if (h.indexOf('विषय / थीम') > -1) {
-        rowData.push(formData.theme || '');
-      }
-      else if (h.indexOf('दिनांक / Date') > -1) {
-        rowData.push(formData.date || '');
-      }
+        else if (h === 'Email Address') {
+          rowData.push(autoEmail);
+        }
+        else if (h.indexOf('कार्यकारी टीम') > -1 || h.indexOf('Executing Team') > -1) {
+          rowData.push(formData.executingTeam || '');
+        }
+        else if (h === 'राज्य | State') {
+          rowData.push(formData.state || '');
+        }
+        // Match the correct state-specific branch column
+        else if (h.indexOf('शाखा | Branch') > -1) {
+          if (h.indexOf('(' + formData.state + ')') > -1) {
+            rowData.push(formData.branch || '');
+          } else {
+            rowData.push('');
+          }
+        }
+        else if (h.indexOf('स्थान | Venue') > -1) {
+          rowData.push(formData.venue || '');
+        }
+        else if (h.indexOf('विषय / थीम') > -1) {
+          rowData.push(formData.theme || '');
+        }
+        else if (h.indexOf('दिनांक / Date') > -1) {
+          rowData.push(currentDateStr);
+        }
       else if (h.indexOf('समय / Timings') > -1) {
         rowData.push(timeString || '');
       }
@@ -381,7 +404,8 @@ function submitReport(formData) {
       }
     }
 
-    sheet.appendRow(rowData);
+      sheet.appendRow(rowData);
+    }
 
     // 3. Send Email Notification to Bodh Mail ID
     try {
