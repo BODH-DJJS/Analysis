@@ -1908,7 +1908,7 @@
                 <thead>
                     <tr>
                         <th onclick="sortMainTable('postNo')" style="cursor:pointer; user-select:none; white-space:nowrap;" title="Sort by Post No.">Post No. <span id="sortIcon_postNo">▼</span></th>
-                        <th onclick="sortMainTable('nmbaPostNo')" style="cursor:pointer; user-select:none; white-space:nowrap;" title="Sort by NMBA Post No.">NMBA Post No. <span id="sortIcon_nmbaPostNo">⇅</span></th>
+                        <th style="white-space:nowrap;">NMBA Post No.</th>
                         <th onclick="sortMainTable('date')" style="cursor:pointer; user-select:none;" title="Sort by Date">Date <span id="sortIcon_date">⇅</span></th>
                         <th onclick="sortMainTable('state')" style="cursor:pointer; user-select:none;" title="Sort by State">State <span id="sortIcon_state">⇅</span></th>
                         <th onclick="sortMainTable('branch')" style="cursor:pointer; user-select:none;" title="Sort by Branch">Branch <span id="sortIcon_branch">⇅</span></th>
@@ -4008,7 +4008,7 @@
             const nmbaEnd = new Date(2026, 11, 24, 23, 59, 59);
             allData.forEach(r => {
                 const rd = parseDate(r['Full Date'] || r.Date);
-                if (rd && rd >= nmbaStart && rd <= nmbaEnd) {
+                if (rd && rd >= nmbaStart && rd <= nmbaEnd && nmbaSeq <= 922) {
                     nmbaMap.set(r, nmbaSeq++);
                 }
             });
