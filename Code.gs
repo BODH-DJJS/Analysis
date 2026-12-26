@@ -923,6 +923,14 @@ function doPost(e) {
         .setMimeType(ContentService.MimeType.JSON);
     }
 
+    // Support updateBeneficiaries via POST (bodh@djjs.org only)
+    if (formData && formData.action === 'updateBeneficiaries') {
+      const resultObj = updateBeneficiariesInSheet(formData);
+      return ContentService
+        .createTextOutput(JSON.stringify(resultObj))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
     // Support updateMemberResponsibility via POST
     if (formData && formData.action === 'updateMemberResponsibility') {
       const branchName = (formData.branch || '').trim();
@@ -1702,4 +1710,117 @@ function populateBlastersSheet() {
   blasters.getRange(1, startCol, outRows.length, outHeaders.length).setValues(outRows);
   Logger.log(`populateBlastersSheet complete: ${matched}/${bValues.length - 1} matched. Written starting at col ${startCol}.`);
   return { matched, total: bValues.length - 1, startCol };
+}
+
+
+/**
+ * Updates Male / Female / Children beneficiary counts in BODH Responses (>= Apr 2025)
+ * or Master data (< Apr 2025). Restricted to bodh@djjs.org.
+ */
+function updateBeneficiariesInSheet(formData) {
+  const editorEmail = String(formData.editorEmail || '').trim().toLowerCase();
+  if (editorEmail !== 'bodh@djjs.org') {
+    return { status: 'error', message: 'Unauthorized: only bodh@djjs.org can edit beneficiaries.' };
+  }
+
+  const male = parseInt(formData.male, 10) || 0;
+  const female = parseInt(formData.female, 10) || 0;
+  const children = parseInt(formData.children, 10) || 0;
+  const total = male + female + children;
+  const targetBranch = String(formData.branch || '').trim().toLowerCase();
+  const targetVenue = String(formData.venue || '').trim().toLowerCase();
+
+  function parseDateKey(raw) {
+    if (!raw) return '';
+    if (raw instanceof Date && !isNaN(raw.getTime())) {
+      const y = raw.getFullYear();
+      const m = String(raw.getMonth() + 1).padStart(2, '0');
+      const d = String(raw.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+    const s = String(raw).trim();
+    const iso = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+    if (iso) return `${iso[1]}-${iso[2].padStart(2, '0')}-${iso[3].padStart(2, '0')}`;
+    const dmy = s.match(/^(\d{1,2})[-\/\s]([A-Za-z]{3,}|\d{1,2})[-\/\s](\d{4})/);
+    if (dmy) {
+      const months = { jan:'01',feb:'02',mar:'03',apr:'04',may:'05',jun:'06',jul:'07',aug:'08',sep:'09',oct:'10',nov:'11',dec:'12' };
+      const monRaw = dmy[2].toLowerCase().slice(0, 3);
+      const mon = months[monRaw] || String(dmy[2]).padStart(2, '0');
+      return `${dmy[3]}-${mon}-${dmy[1].padStart(2, '0')}`;
+    }
+    const parsed = new Date(s);
+    if (!isNaN(parsed.getTime())) {
+      return `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, '0')}-${String(parsed.getDate()).padStart(2, '0')}`;
+    }
+    return '';
+  }
+
+  const targetDateKey = parseDateKey(formData.date);
+  const useResponses = targetDateKey && targetDateKey >= '2025-04-01';
+  const sheetName = useResponses ? 'BODH Responses' : 'Master data';
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sheet = ss.getSheetByName(sheetName);
+  if (!sheet) return { status: 'error', message: `Sheet "${sheetName}" not found.` };
+
+  const headerRowIdx = useResponses ? 0 : 1; // BODH Responses header is row 1; Master data header is row 2
+  const displayVals = sheet.getDataRange().getDisplayValues();
+  if (displayVals.length <= headerRowIdx + 1) {
+    return { status: 'error', message: `Sheet "${sheetName}" has no data rows.` };
+  }
+  const headers = displayVals[headerRowIdx].map(h => String(h || '').trim());
+  const hLower = headers.map(h => h.toLowerCase());
+
+  const dateCol = hLower.findIndex(h => h.includes('full date') || h.includes('दिनांक / date') || h.includes('date'));
+  const venueCol = hLower.findIndex(h => h.includes('venue') || h.includes('स्थान'));
+  const branchCols = [];
+  hLower.forEach((h, idx) => {
+    if (h.includes('branch') || h.includes('शाखा')) branchCols.push(idx);
+  });
+
+  const maleCol = hLower.findIndex(h => h.includes('पुरुष / male') || h === 'men' || h === 'male');
+  const femaleCol = hLower.findIndex(h => h.includes('महिलाएं / female') || h === 'women' || h === 'female');
+  const childCol = hLower.findIndex(h => h.includes('बच्चे') || h === 'children');
+  const benCol = hLower.findIndex(h => h === 'beneficiaries');
+
+  if (dateCol < 0 || branchCols.length === 0) {
+    return { status: 'error', message: `Required Date/Branch columns not found in ${sheetName}` };
+  }
+
+  let matchRow = -1;
+  for (let r = headerRowIdx + 1; r < displayVals.length; r++) {
+    const row = displayVals[r];
+    if (targetDateKey && parseDateKey(row[dateCol]) !== targetDateKey) continue;
+    const branchMatch = branchCols.some(bc => String(row[bc] || '').trim().toLowerCase() === targetBranch);
+    if (!branchMatch) continue;
+    if (targetVenue && venueCol >= 0) {
+      const rv = String(row[venueCol] || '').trim().toLowerCase();
+      if (rv && rv !== targetVenue && !rv.includes(targetVenue) && !targetVenue.includes(rv)) continue;
+    }
+    matchRow = r;
+    break;
+  }
+
+  // Fallback: match by date + branch ignoring venue
+  if (matchRow < 0) {
+    for (let r = headerRowIdx + 1; r < displayVals.length; r++) {
+      const row = displayVals[r];
+      if (targetDateKey && parseDateKey(row[dateCol]) !== targetDateKey) continue;
+      if (branchCols.some(bc => String(row[bc] || '').trim().toLowerCase() === targetBranch)) {
+        matchRow = r;
+        break;
+      }
+    }
+  }
+
+  if (matchRow < 0) {
+    return { status: 'error', message: `Matching row not found in ${sheetName} for ${targetBranch} on ${targetDateKey || formData.date}` };
+  }
+
+  const sheetRowNum = matchRow + 1;
+  if (maleCol >= 0) sheet.getRange(sheetRowNum, maleCol + 1).setValue(male);
+  if (femaleCol >= 0) sheet.getRange(sheetRowNum, femaleCol + 1).setValue(female);
+  if (childCol >= 0) sheet.getRange(sheetRowNum, childCol + 1).setValue(children);
+  if (!useResponses && benCol >= 0) sheet.getRange(sheetRowNum, benCol + 1).setValue(total);
+
+  return { status: 'success', sheet: sheetName, row: sheetRowNum, male, female, children, total };
 }
