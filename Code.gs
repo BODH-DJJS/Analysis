@@ -1586,3 +1586,120 @@ function isAuthorizedRequest_(e, formData) {
     return false;
   }
 }
+
+
+/**
+ * Matches rows in 'Blasters Sheet' against 'POC Team Leaders' and 'Old POC Team Leaders'
+ * (reading only columns A:W), leaves 3 blank columns after the last existing column,
+ * and writes: Contact, Full Name, Email ID, Branch, State, Role, Duration of Sewa, Gender, Source.
+ * Run directly from the Apps Script Editor.
+ */
+function populateBlastersSheet() {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const blasters = ss.getSheetByName('Blasters Sheet');
+  if (!blasters) throw new Error('Tab "Blasters Sheet" not found.');
+
+  function normPhone(v) {
+    const d = String(v || '').replace(/\D/g, '');
+    return d.length >= 10 ? d.slice(-10) : d;
+  }
+  function normText(v) {
+    return String(v || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  }
+  function findCol(headers, patterns) {
+    for (let p of patterns) {
+      const idx = headers.findIndex(h => normText(h).includes(p));
+      if (idx >= 0) return idx;
+    }
+    return -1;
+  }
+
+  function loadPoc(sheetName) {
+    const sh = ss.getSheetByName(sheetName);
+    if (!sh) return [];
+    const lastRow = sh.getLastRow();
+    const maxCol = Math.min(sh.getLastColumn(), 23); // Only read up to column W (23)
+    if (lastRow < 2 || maxCol < 1) return [];
+    const values = sh.getRange(1, 1, lastRow, maxCol).getDisplayValues();
+    const headers = values[0];
+
+    const cPhone = findCol(headers, ['contact', 'phone', 'mobile', 'whatsapp', 'number']);
+    const cName = findCol(headers, ['full name', 'name']);
+    const cEmail = findCol(headers, ['email']);
+    const cBranch = findCol(headers, ['branch']);
+    const cState = findCol(headers, ['state']);
+    const cRole = findCol(headers, ['role', 'designation', 'responsibility']);
+    const cDur = findCol(headers, ['duration', 'sewa']);
+    const cGender = findCol(headers, ['gender', 'sex']);
+
+    const rows = [];
+    for (let r = 1; r < values.length; r++) {
+      const row = values[r];
+      const entry = {
+        contact: cPhone >= 0 ? row[cPhone] : '',
+        fullName: cName >= 0 ? row[cName] : '',
+        email: cEmail >= 0 ? row[cEmail] : '',
+        branch: cBranch >= 0 ? row[cBranch] : '',
+        state: cState >= 0 ? row[cState] : '',
+        role: cRole >= 0 ? row[cRole] : '',
+        duration: cDur >= 0 ? row[cDur] : '',
+        gender: cGender >= 0 ? row[cGender] : '',
+        source: sheetName,
+        _p: normPhone(cPhone >= 0 ? row[cPhone] : ''),
+        _e: normText(cEmail >= 0 ? row[cEmail] : ''),
+        _n: normText(cName >= 0 ? row[cName] : '')
+      };
+      if (entry._p || entry._e || entry._n) rows.push(entry);
+    }
+    return rows;
+  }
+
+  const pocNew = loadPoc('POC Team Leaders');
+  const pocOld = loadPoc('Old POC Team Leaders');
+  const allPoc = pocNew.concat(pocOld);
+
+  const byPhone = {};
+  const byEmail = {};
+  const byName = {};
+  allPoc.forEach(item => {
+    if (item._p && !byPhone[item._p]) byPhone[item._p] = item;
+    if (item._e && !byEmail[item._e]) byEmail[item._e] = item;
+    if (item._n && !byName[item._n]) byName[item._n] = item;
+  });
+
+  const lastRow = blasters.getLastRow();
+  const lastCol = blasters.getLastColumn();
+  if (lastRow < 1 || lastCol < 1) throw new Error('"Blasters Sheet" is empty.');
+
+  const bValues = blasters.getRange(1, 1, lastRow, lastCol).getDisplayValues();
+  const bHeaders = bValues[0];
+
+  const bPhoneCol = findCol(bHeaders, ['contact', 'phone', 'mobile', 'whatsapp', 'number']);
+  const bEmailCol = findCol(bHeaders, ['email']);
+  const bNameCol = findCol(bHeaders, ['full name', 'name']);
+
+  const outHeaders = ['Contact', 'Full Name', 'Email ID', 'Branch', 'State', 'Role', 'Duration of Sewa', 'Gender', 'Source'];
+  const outRows = [outHeaders];
+  let matched = 0;
+
+  for (let r = 1; r < bValues.length; r++) {
+    const row = bValues[r];
+    const p = normPhone(bPhoneCol >= 0 ? row[bPhoneCol] : '');
+    const e = normText(bEmailCol >= 0 ? row[bEmailCol] : '');
+    const n = normText(bNameCol >= 0 ? row[bNameCol] : '');
+
+    const hit = (p && byPhone[p]) || (e && byEmail[e]) || (n && byName[n]) || null;
+    if (hit) {
+      matched++;
+      outRows.push([hit.contact, hit.fullName, hit.email, hit.branch, hit.state, hit.role, hit.duration, hit.gender, hit.source]);
+    } else {
+      outRows.push(['', '', '', '', '', '', '', '', 'Not Found']);
+    }
+  }
+
+  // Leave 3 blank columns after the last existing column
+  const startCol = lastCol + 4;
+  blasters.getRange(1, startCol, outRows.length, outHeaders.length).setValues(outRows);
+  Logger.log(`populateBlastersSheet complete: ${matched}/${bValues.length - 1} matched. Written starting at col ${startCol}.`);
+  return { matched, total: bValues.length - 1, startCol };
+}
