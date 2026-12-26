@@ -143,7 +143,10 @@
 
                 <div id="submitBar" style="display:none; margin-top:16px; padding-top:16px; border-top:1px solid #e2e8f0; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
                     <span style="font-size:0.84rem; color:#475569; font-weight:600;">Uncheck any activity you don't want to submit.</span>
-                    <button type="button" id="submitBtn" class="btn btn-teal" onclick="submitSelected()">✅ Submit Selected to NMBA</button>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <button type="button" id="extFillBtn" class="btn btn-primary" onclick="fillViaExtension()">🧩 Fill via Extension</button>
+                        <button type="button" id="submitBtn" class="btn btn-teal" onclick="submitSelected()">✅ Submit Selected to NMBA</button>
+                    </div>
                 </div>
 
                 <div id="confirmContainer"></div>
@@ -327,6 +330,34 @@
             } finally {
                 analyzeBtn.disabled = false;
             }
+        }
+
+        function fillViaExtension() {
+            const checked = Array.from(document.querySelectorAll('.nmba-act-cb:checked'));
+            const statusEl = document.getElementById('statusMsg');
+            if (checked.length === 0) {
+                statusEl.innerHTML = '<span style="color:#d97706;">⚠️ Please select at least one activity to fill.</span>';
+                return;
+            }
+            const firstCb = checked[0];
+            const post = lastPosts[parseInt(firstCb.dataset.pidx, 10)];
+            const act = post.activities[parseInt(firstCb.dataset.aidx, 10)];
+            const item = {
+                post_no: post.post_no,
+                state: post.state,
+                branch: post.branch,
+                activity_id: act.activity_id,
+                date_iso: post.date,
+                male: post.male,
+                female: post.female,
+                lat: post.lat,
+                lng: post.lng,
+                geo_addr: post.geo_addr,
+                folder_url: post.folder_url,
+                photo_names: act.photo_names
+            };
+            statusEl.innerHTML = `<span style="color:#0f766e;">🧩 Sending Post #${item.post_no} (Activity ID ${item.activity_id}) to the Chrome extension...</span>`;
+            window.postMessage({ type: 'BODH_NMBA_FILL_ITEM', item }, '*');
         }
 
         async function submitSelected() {
