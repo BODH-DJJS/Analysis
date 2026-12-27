@@ -149,6 +149,17 @@
                     </div>
                 </div>
 
+                <div id="extQueuePanel" style="display:none; margin-top:16px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; padding:14px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                        <div>
+                            <div style="font-weight:800; color:#0f172a; font-size:0.95rem;">🧩 Extension Live Queue Status</div>
+                            <div id="extQueueSummary" style="font-size:0.82rem; color:#475569; margin-top:2px;">Idle</div>
+                        </div>
+                        <button type="button" id="extResumeBtn" onclick="resumeExtensionQueue()" style="display:none; padding:7px 14px; background:#0f766e; color:#fff; border:none; border-radius:8px; font-weight:700; font-size:0.82rem; cursor:pointer;">▶ Resume Remaining Queue</button>
+                    </div>
+                    <div id="extQueueLog" style="max-height:220px; overflow-y:auto; font-size:0.8rem; color:#334155;"></div>
+                </div>
+
                 <div id="confirmContainer"></div>
             </div>
         </div>
@@ -412,6 +423,28 @@
             statusEl.innerHTML = `<span style="color:#0f766e;">🧩 Queued <strong>${items.length} activity item(s)</strong> for auto-submission in Chrome!</span>`;
             window.postMessage({ type: 'BODH_NMBA_FILL_QUEUE', items }, '*');
         }
+
+        function resumeExtensionQueue() {
+            window.postMessage({ type: 'BODH_NMBA_RESUME_QUEUE' }, '*');
+        }
+
+        window.addEventListener('message', (event) => {
+            if (event.source !== window || !event.data || event.data.type !== 'BODH_NMBA_QUEUE_STATE') return;
+            const st = event.data.state || {};
+            const panel = document.getElementById('extQueuePanel');
+            const summary = document.getElementById('extQueueSummary');
+            const resumeBtn = document.getElementById('extResumeBtn');
+            const logEl = document.getElementById('extQueueLog');
+            if (!panel || (!st.total && !st.hasPending)) return;
+            panel.style.display = 'block';
+            const curTxt = st.current ? `Now: Post #${st.current.post_no} (ID ${st.current.activity_id})` : '';
+            summary.innerHTML = `<strong>${st.done || 0}/${st.total || 0} completed</strong> • Remaining: <strong>${st.remaining || 0}</strong>${curTxt ? ` • ${curTxt}` : ''}${st.statusText ? `<br><span style="color:#0f766e;">${st.statusText}</span>` : ''}`;
+            resumeBtn.style.display = st.hasPending ? 'inline-block' : 'none';
+            const rows = (Array.isArray(st.completed) ? st.completed : []).map((c, i) =>
+                `<div style="padding:4px 0; border-bottom:1px solid #e2e8f0;">${i + 1}. <strong>Post #${c.post_no}</strong> (ID ${c.activity_id}) — <span style="color:#15803d;">✅ ${c.status || 'Submitted'}</span> <span style="color:#94a3b8;">(${c.at || ''})</span></div>`
+            ).join('');
+            logEl.innerHTML = rows || '<div style="color:#64748b;">Waiting for first submission...</div>';
+        });
 
         async function submitSelected() {
             const statusEl = document.getElementById('statusMsg');
