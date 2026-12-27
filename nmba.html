@@ -359,53 +359,58 @@
                 statusEl.innerHTML = '<span style="color:#d97706;">⚠️ Please select at least one activity to fill.</span>';
                 return;
             }
-            const firstCb = checked[0];
-            const post = lastPosts[parseInt(firstCb.dataset.p, 10)];
-            const act = post.activities[parseInt(firstCb.dataset.a, 10)];
 
-            let photoRefs = [];
-            try {
-                statusEl.innerHTML = `<span style="color:#0f766e;">📸 Loading photos for Post #${post.post_no}...</span>`;
-                let folderPhotos = folderPhotosCache[post.folder_url];
-                if (!folderPhotos && post.folder_url) {
-                    const r = await fetch(PHOTOS_API_URL + '?action=listFolderPhotos&folderUrl=' + encodeURIComponent(post.folder_url));
-                    const j = await r.json();
-                    folderPhotos = (j && Array.isArray(j.photos)) ? j.photos : [];
-                    folderPhotosCache[post.folder_url] = folderPhotos;
+            const items = [];
+            for (let idx = 0; idx < checked.length; idx++) {
+                const cb = checked[idx];
+                const post = lastPosts[parseInt(cb.dataset.p, 10)];
+                const act = post.activities[parseInt(cb.dataset.a, 10)];
+
+                let photoRefs = [];
+                try {
+                    statusEl.innerHTML = `<span style="color:#0f766e;">📸 Loading photos ${idx + 1}/${checked.length} (Post #${post.post_no}, ID ${act.activity_id})...</span>`;
+                    let folderPhotos = folderPhotosCache[post.folder_url];
+                    if (!folderPhotos && post.folder_url) {
+                        const r = await fetch(PHOTOS_API_URL + '?action=listFolderPhotos&folderUrl=' + encodeURIComponent(post.folder_url));
+                        const j = await r.json();
+                        folderPhotos = (j && Array.isArray(j.photos)) ? j.photos : [];
+                        folderPhotosCache[post.folder_url] = folderPhotos;
+                    }
+                    if (Array.isArray(folderPhotos) && folderPhotos.length > 0) {
+                        const wanted = (Array.isArray(act.photo_names) ? act.photo_names : []).map(n => String(n).trim().toLowerCase());
+                        const matched = wanted.length > 0
+                            ? folderPhotos.filter(fp => wanted.some(w => w === String(fp.name || '').trim().toLowerCase() || String(fp.name || '').toLowerCase().includes(w)))
+                            : [];
+                        const chosen = (matched.length > 0 ? matched : folderPhotos).slice(0, 5);
+                        photoRefs = chosen.map(fp => ({
+                            id: fp.id,
+                            name: fp.name || 'photo.jpg',
+                            url: fp.fullUrl || fp.thumbUrl || (fp.id ? `https://drive.google.com/thumbnail?id=${fp.id}&sz=w1600` : '')
+                        })).filter(pf => pf.url);
+                    }
+                } catch (err) {
+                    console.warn('Could not preload photos for extension:', err);
                 }
-                if (Array.isArray(folderPhotos) && folderPhotos.length > 0) {
-                    const wanted = (Array.isArray(act.photo_names) ? act.photo_names : []).map(n => String(n).trim().toLowerCase());
-                    const matched = wanted.length > 0
-                        ? folderPhotos.filter(fp => wanted.some(w => w === String(fp.name || '').trim().toLowerCase() || String(fp.name || '').toLowerCase().includes(w)))
-                        : [];
-                    const chosen = (matched.length > 0 ? matched : folderPhotos).slice(0, 5);
-                    photoRefs = chosen.map(fp => ({
-                        id: fp.id,
-                        name: fp.name || 'photo.jpg',
-                        url: fp.fullUrl || fp.thumbUrl || (fp.id ? `https://drive.google.com/thumbnail?id=${fp.id}&sz=w1600` : '')
-                    })).filter(pf => pf.url);
-                }
-            } catch (err) {
-                console.warn('Could not preload photos for extension:', err);
+
+                items.push({
+                    post_no: post.post_no,
+                    state: post.state,
+                    branch: post.branch,
+                    activity_id: act.activity_id,
+                    date_iso: post.date,
+                    male: post.male,
+                    female: post.female,
+                    lat: post.lat,
+                    lng: post.lng,
+                    geo_addr: post.geo_addr,
+                    folder_url: post.folder_url,
+                    photo_names: act.photo_names,
+                    photo_refs: photoRefs
+                });
             }
 
-            const item = {
-                post_no: post.post_no,
-                state: post.state,
-                branch: post.branch,
-                activity_id: act.activity_id,
-                date_iso: post.date,
-                male: post.male,
-                female: post.female,
-                lat: post.lat,
-                lng: post.lng,
-                geo_addr: post.geo_addr,
-                folder_url: post.folder_url,
-                photo_names: act.photo_names,
-                photo_refs: photoRefs
-            };
-            statusEl.innerHTML = `<span style="color:#0f766e;">🧩 Sending Post #${item.post_no} (Activity ID ${item.activity_id}, ${photoRefs.length} photo(s)) to Chrome extension...</span>`;
-            window.postMessage({ type: 'BODH_NMBA_FILL_ITEM', item }, '*');
+            statusEl.innerHTML = `<span style="color:#0f766e;">🧩 Queued <strong>${items.length} activity item(s)</strong> for auto-submission in Chrome!</span>`;
+            window.postMessage({ type: 'BODH_NMBA_FILL_QUEUE', items }, '*');
         }
 
         async function submitSelected() {
