@@ -483,10 +483,10 @@
                     const thumb = fp.thumbUrl || fp.fullUrl || (fp.id ? `https://drive.google.com/thumbnail?id=${fp.id}&sz=w300` : '');
                     const name = String(fp.name || '');
                     const nameLow = name.trim().toLowerCase();
-                    // Fuzzy match in case Gemini returned a prefix like "Image 0: ..."
+                    // Exact match after stripping any "Image X: " prefix (prevents 1.jpg matching 11.jpg)
                     const matchedKey = Array.from(addActSelectedPhotos).find(k => {
-                        const kl = String(k || '').trim().toLowerCase();
-                        return kl === nameLow || (nameLow && kl.includes(nameLow)) || (kl && nameLow.includes(kl));
+                        const kl = String(k || '').replace(/^image\s*\d+\s*:\s*/i, '').trim().toLowerCase();
+                        return kl === nameLow;
                     });
                     const isSel = !!matchedKey;
                     if (isSel && matchedKey !== name) {
