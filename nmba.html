@@ -482,14 +482,26 @@
                 grid.innerHTML = photos.map((fp, i) => {
                     const thumb = fp.thumbUrl || fp.fullUrl || (fp.id ? `https://drive.google.com/thumbnail?id=${fp.id}&sz=w300` : '');
                     const name = String(fp.name || '');
-                    const isSel = addActSelectedPhotos.has(name);
+                    const nameLow = name.trim().toLowerCase();
+                    // Fuzzy match in case Gemini returned a prefix like "Image 0: ..."
+                    const matchedKey = Array.from(addActSelectedPhotos).find(k => {
+                        const kl = String(k || '').trim().toLowerCase();
+                        return kl === nameLow || (nameLow && kl.includes(nameLow)) || (kl && nameLow.includes(kl));
+                    });
+                    const isSel = !!matchedKey;
+                    if (isSel && matchedKey !== name) {
+                        addActSelectedPhotos.delete(matchedKey);
+                        addActSelectedPhotos.add(name);
+                    }
                     const safeName = name.replace(/'/g, "\\'");
                     return `<div onclick="toggleAddActPhoto(this, '${safeName}')" style="position:relative; border:2px solid ${isSel ? '#0f766e' : '#e2e8f0'}; border-radius:8px; overflow:hidden; cursor:pointer; background:${isSel ? '#ecfdf5' : '#f8fafc'};">
                         <span class="sel-tick" style="display:${isSel ? 'flex' : 'none'}; position:absolute; top:5px; left:5px; width:22px; height:22px; border-radius:50%; background:#16a34a; color:#fff; font-size:13px; font-weight:900; align-items:center; justify-content:center; box-shadow:0 2px 6px rgba(0,0,0,0.3);">✓</span>
+                        <span class="sel-cross" style="display:${isSel ? 'flex' : 'none'}; position:absolute; top:5px; right:5px; width:22px; height:22px; border-radius:50%; background:#dc2626; color:#fff; font-size:14px; font-weight:900; align-items:center; justify-content:center; box-shadow:0 2px 6px rgba(0,0,0,0.3);" title="Remove photo">×</span>
                         <img src="${thumb}" style="width:100%; height:78px; object-fit:cover; display:block;" />
                         <div style="font-size:0.68rem; padding:3px 5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${name || ('Photo ' + (i+1))}</div>
                     </div>`;
                 }).join('');
+                document.getElementById('addActPhotoCount').textContent = String(addActSelectedPhotos.size);
             } catch (e) {
                 grid.innerHTML = '<div style="font-size:0.8rem; color:#dc2626;">Could not load photos.</div>';
             }
@@ -574,17 +586,20 @@
 
         function toggleAddActPhoto(card, name) {
             const tick = card.querySelector('.sel-tick');
+            const cross = card.querySelector('.sel-cross');
             if (addActSelectedPhotos.has(name)) {
                 addActSelectedPhotos.delete(name);
                 card.style.borderColor = '#e2e8f0';
                 card.style.background = '#f8fafc';
                 if (tick) tick.style.display = 'none';
+                if (cross) cross.style.display = 'none';
             } else {
                 if (addActSelectedPhotos.size >= 5) return;
                 addActSelectedPhotos.add(name);
                 card.style.borderColor = '#0f766e';
                 card.style.background = '#ecfdf5';
                 if (tick) tick.style.display = 'flex';
+                if (cross) cross.style.display = 'flex';
             }
             document.getElementById('addActPhotoCount').textContent = String(addActSelectedPhotos.size);
         }
