@@ -304,55 +304,8 @@
                     return;
                 }
 
-                statusEl.innerHTML = `<span style="color:#15803d;">✅ Found ${lastPosts.length} post(s). Review the activities below and click "Submit Selected to NMBA".</span>`;
-                resultsEl.innerHTML = lastPosts.map((post, pIdx) => {
-                    const acts = Array.isArray(post.activities) ? post.activities : [];
-                    const actsHtml = acts.length === 0
-                        ? '<div style="font-size:0.84rem; color:#94a3b8; margin-top:6px;">No activities detected.</div>'
-                        : acts.map((act, aIdx) => {
-                            const pList = Array.isArray(act.photo_names) ? act.photo_names : [];
-                            return `
-                                <div class="act-label" style="justify-content:space-between; align-items:center;">
-                                    <label style="display:flex; align-items:flex-start; gap:10px; flex:1; min-width:0; cursor:pointer;">
-                                        <input type="checkbox" class="nmba-chk" data-p="${pIdx}" data-a="${aIdx}" checked style="width:18px; height:18px; margin-top:2px; cursor:pointer; flex-shrink:0;" />
-                                        <div style="min-width:0; flex:1; font-size:0.85rem;">
-                                            <div style="font-weight:800; color:#0f172a;">[ID: ${act.activity_id}] ${act.activity_name || ''}</div>
-                                            <div style="color:#475569; font-size:0.78rem; margin-top:2px;">📸 ${pList.length} photo(s) selected</div>
-                                        </div>
-                                    </label>
-                                    <button type="button" onclick="openPhotosModal(${pIdx}, ${aIdx})"
-                                            style="padding:6px 12px; background:#eef2ff; color:#3730a3; border:1px solid #c7d2fe; border-radius:8px; font-size:0.78rem; font-weight:700; cursor:pointer; white-space:nowrap; flex-shrink:0;">
-                                        👁️ View Photos
-                                    </button>
-                                </div>`;
-                        }).join('');
-
-                    const driveBtn = post.folder_url
-                        ? `<a href="#" onclick="openRawPhotosFolder('${post.folder_url.replace(/'/g, "\\'")}'); return false;" style="display:inline-flex; align-items:center; gap:5px; padding:4px 11px; background:#ecfdf5; color:#047857; border:1px solid #6ee7b7; border-radius:8px; font-size:0.78rem; font-weight:700; text-decoration:none;">📁 Open Raw → Photos</a>`
-                        : '';
-
-                    return `
-                        <div class="post-card">
-                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-                                <div style="font-weight:800; font-size:1.04rem; color:#0f172a;">Post #${post.post_no} • ${post.branch || ''} (${post.state || ''})</div>
-                                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                                    ${driveBtn}
-                                    <span style="font-size:0.8rem; font-weight:700; color:#4f46e5; background:#eef2ff; padding:4px 10px; border-radius:999px;">📅 ${post.date || ''}</span>
-                                </div>
-                            </div>
-                            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:8px 14px; font-size:0.8rem; color:#334155; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; margin-bottom:10px;">
-                                <div><strong>Venue:</strong> ${post.venue || '-'}</div>
-                                <div><strong>Campaign / Subject:</strong> ${post.subject || '-'}</div>
-                                <div><strong>Program Type:</strong> ${post.col_w || '-'}</div>
-                                <div><strong>Sheet Activities:</strong> ${post.col_t || '-'}</div>
-                                <div><strong>Beneficiaries:</strong> Male <strong>${post.male ?? 0}</strong> • Female <strong>${post.female ?? 0}</strong> • Children <strong>${post.children ?? 0}</strong></div>
-                                <div><strong>Lat / Lng:</strong> ${post.lat || '-'}, ${post.lng || '-'}</div>
-                                ${post.geo_addr ? `<div style="grid-column:1 / -1;"><strong>Geo Address:</strong> ${post.geo_addr}</div>` : ''}
-                            </div>
-                            ${post.photo_summary ? `<div style="font-size:0.81rem; color:#475569; background:#f1f5f9; padding:8px 11px; border-radius:8px; margin-bottom:8px;"><strong>Photo Summary:</strong> ${post.photo_summary}</div>` : ''}
-                            <div>${actsHtml}</div>
-                        </div>`;
-                }).join('');
+                statusEl.innerHTML = `<span style="color:#15803d;">✅ Found ${lastPosts.length} post(s). Review, edit, or add activities below, then click "Fill via Extension".</span>`;
+                renderPosts();
 
                 submitBar.style.display = 'flex';
             } catch (err) {
@@ -361,6 +314,238 @@
             } finally {
                 analyzeBtn.disabled = false;
             }
+        }
+
+        const NMBA_ACTIVITIES_LIST = [
+            { id: 1, name: "Slogan Writing Competition" },
+            { id: 2, name: "Rangoli Making Competition" },
+            { id: 3, name: "Drawing competition" },
+            { id: 4, name: "Marathon / Walkthon / Cyclothon" },
+            { id: 5, name: "Training and awareness generation activities with children, adolescents, youth and master volunteers" },
+            { id: 6, name: "Sports and physical activities" },
+            { id: 7, name: "Seminars, Webinars or Workshops for awareness generation" },
+            { id: 8, name: "Nukkad Natak, Skits and Play" },
+            { id: 9, name: "Flash mobs, drives and Rallies" },
+            { id: 10, name: "NMBA pledge (including e-pledge) in educational institutions, hotspots and public places" },
+            { id: 11, name: "Community mapping of nearby areas and identifying hotspots for qualitative analysis" },
+            { id: 12, name: "Wall Paintings/Graffiti and art competitions" },
+            { id: 13, name: "Video-making or short film making" },
+            { id: 14, name: "Activities with/NSS/NCC/ NYK volunteers and spiritual organizations" },
+            { id: 15, name: "Yoga and Meditation Activities" },
+            { id: 16, name: "Documentaries/Film Screenings on substance use and discussions" },
+            { id: 17, name: "Awareness generation through NMBA vehicles" },
+            { id: 18, name: "Sensitizing the general public about the different schemes and programs of the Ministry with regards to existing deaddiction facilities" },
+            { id: 19, name: "Social Media Campaigns" },
+            { id: 20, name: "Involvement and convergence with various government departments" },
+            { id: 21, name: "Distribution of IEC Material available on the NMBA website" },
+            { id: 22, name: "Formation of Clubs in educational institutions, communities, in collaboration with service organizations" },
+            { id: 23, name: "Celebration of international/national days of importance" },
+            { id: 24, name: "Focus Group Discussions with various stakeholders in high risk areas" },
+            { id: 25, name: "Networking with the self-help groups/local leaders/ nongovernmental organizations" },
+            { id: 26, name: "A sub-campaign to increase awareness about the ban of licit/ illicit substances near college areas" },
+            { id: 27, name: "Using regional channels, newspapers, radio's and other media outlets" },
+            { id: 28, name: "Organising Inter/Intra University Debate/ Essay/ Painting/ Drawing Competitions" },
+            { id: 29, name: "Identifying influential alumnis from the colleges to advertise the Abhiyaan" },
+            { id: 30, name: "Surveys and preparatory studies" },
+            { id: 31, name: "Formation of support groups and initiating counselling networks" },
+            { id: 32, name: "Identification and involvement of local brand ambassadors, social media influencers, etc" },
+            { id: 33, name: "Community Awareness Session" },
+            { id: 34, name: "School College / University Programme" },
+            { id: 35, name: "Youth Club / Yuva Mandal Programme" },
+            { id: 36, name: "Women Group / Women SHG / Mahila Mandal Programme" },
+            { id: 37, name: "ASHA / Anganwadi / ANM" },
+            { id: 38, name: "Panchayat / Gram Sabha" },
+            { id: 39, name: "At Risk/Vulnerable People Identified/Referrals/Counselling" },
+            { id: 40, name: "Any Other" },
+            { id: 41, name: "Awareness Rally / Morcha / Awareness Run" },
+            { id: 42, name: "Hotspot Identification" },
+            { id: 43, name: "State / District Level Event" },
+            { id: 44, name: "District Level Committee Meeting" },
+            { id: 45, name: "Media Campaign" },
+            { id: 46, name: "IEC Material Developed" },
+            { id: 47, name: "Youth Reached Out" },
+            { id: 48, name: "Women Reached Out" },
+            { id: 49, name: "Schools Covered" },
+            { id: 50, name: "Schools / Colleges / Universities Reached Out" },
+            { id: 51, name: "Youth Clubs Formed" },
+            { id: 52, name: "Community Programmes" },
+            { id: 53, name: "Villages Covered" },
+            { id: 54, name: "Training Conducted" },
+            { id: 55, name: "Intelligence Shared On Supply Of Substance" },
+            { id: 56, name: "Visit To Institutions" },
+            { id: 57, name: "Theme Based Events Organized" },
+            { id: 58, name: "National Level Events" },
+            { id: 59, name: "Training of Nasha Mukti Mitrs" },
+            { id: 60, name: "Essay writing competition" },
+            { id: 61, name: "Poster making competition" }
+        ];
+
+        function renderPosts() {
+            const resultsEl = document.getElementById('resultsContainer');
+            resultsEl.innerHTML = lastPosts.map((post, pIdx) => {
+                const acts = Array.isArray(post.activities) ? post.activities : [];
+                const actsHtml = acts.length === 0
+                    ? '<div style="font-size:0.84rem; color:#94a3b8; margin-top:6px;">No activities added yet. Click "+ Add Activity" below.</div>'
+                    : acts.map((act, aIdx) => {
+                        const pList = Array.isArray(act.photo_names) ? act.photo_names : [];
+                        return `
+                            <div class="act-label" style="justify-content:space-between; align-items:center; gap:8px;">
+                                <label style="display:flex; align-items:flex-start; gap:10px; flex:1; min-width:0; cursor:pointer;">
+                                    <input type="checkbox" class="nmba-chk" data-p="${pIdx}" data-a="${aIdx}" checked style="width:18px; height:18px; margin-top:2px; cursor:pointer; flex-shrink:0;" />
+                                    <div style="min-width:0; flex:1; font-size:0.85rem;">
+                                        <div style="font-weight:800; color:#0f172a;">[ID: ${act.activity_id}] ${act.activity_name || ''}</div>
+                                        <div style="color:#475569; font-size:0.78rem; margin-top:2px;">📸 ${pList.length} photo(s) selected</div>
+                                    </div>
+                                </label>
+                                <div style="display:flex; gap:6px; flex-shrink:0;">
+                                    <button type="button" onclick="openPhotosModal(${pIdx}, ${aIdx})"
+                                            style="padding:6px 10px; background:#eef2ff; color:#3730a3; border:1px solid #c7d2fe; border-radius:8px; font-size:0.78rem; font-weight:700; cursor:pointer; white-space:nowrap;">
+                                        👁️ View Photos
+                                    </button>
+                                    <button type="button" onclick="deleteActivity(${pIdx}, ${aIdx})" title="Delete Activity"
+                                            style="padding:6px 10px; background:#fef2f2; color:#dc2626; border:1px solid #fecaca; border-radius:8px; font-size:0.78rem; font-weight:700; cursor:pointer; white-space:nowrap;">
+                                        🗑️
+                                    </button>
+                                </div>
+                            </div>`;
+                    }).join('');
+
+                const driveBtn = post.folder_url
+                    ? `<a href="#" onclick="openRawPhotosFolder('${post.folder_url.replace(/'/g, "\\'")}'); return false;" style="display:inline-flex; align-items:center; gap:5px; padding:4px 11px; background:#ecfdf5; color:#047857; border:1px solid #6ee7b7; border-radius:8px; font-size:0.78rem; font-weight:700; text-decoration:none;">📁 Open Raw → Photos</a>`
+                    : '';
+
+                return `
+                    <div class="post-card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                            <div style="font-weight:800; font-size:1.04rem; color:#0f172a;">Post #${post.post_no} • ${post.branch || ''} (${post.state || ''})</div>
+                            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                <button type="button" onclick="openAddActivityModal(${pIdx})" style="padding:4px 11px; background:#eff6ff; color:#1d4ed8; border:1px solid #93c5fd; border-radius:8px; font-size:0.78rem; font-weight:700; cursor:pointer;">➕ Add Activity</button>
+                                ${driveBtn}
+                                <span style="font-size:0.8rem; font-weight:700; color:#4f46e5; background:#eef2ff; padding:4px 10px; border-radius:999px;">📅 ${post.date || ''}</span>
+                            </div>
+                        </div>
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:8px 14px; font-size:0.8rem; color:#334155; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; margin-bottom:10px;">
+                            <div><strong>Venue:</strong> ${post.venue || '-'}</div>
+                            <div><strong>Campaign / Subject:</strong> ${post.subject || '-'}</div>
+                            <div><strong>Program Type:</strong> ${post.col_w || '-'}</div>
+                            <div><strong>Sheet Activities:</strong> ${post.col_t || '-'}</div>
+                            <div><strong>Beneficiaries:</strong> Male <strong>${post.male ?? 0}</strong> • Female <strong>${post.female ?? 0}</strong> • Children <strong>${post.children ?? 0}</strong></div>
+                            <div><strong>Lat / Lng:</strong> ${post.lat || '-'}, ${post.lng || '-'}</div>
+                            ${post.geo_addr ? `<div style="grid-column:1 / -1;"><strong>Geo Address:</strong> ${post.geo_addr}</div>` : ''}
+                        </div>
+                        ${post.photo_summary ? `<div style="font-size:0.81rem; color:#475569; background:#f1f5f9; padding:8px 11px; border-radius:8px; margin-bottom:8px;"><strong>Photo Summary:</strong> ${post.photo_summary}</div>` : ''}
+                        <div>${actsHtml}</div>
+                    </div>`;
+            }).join('');
+        }
+
+        function deleteActivity(pIdx, aIdx) {
+            if (!lastPosts[pIdx] || !Array.isArray(lastPosts[pIdx].activities)) return;
+            lastPosts[pIdx].activities.splice(aIdx, 1);
+            renderPosts();
+        }
+
+        let addActPostIdx = -1;
+        let addActSelectedPhotos = new Set();
+
+        function ensureAddActivityModal() {
+            let m = document.getElementById('addActivityModal');
+            if (m) return m;
+            m = document.createElement('div');
+            m.id = 'addActivityModal';
+            m.style.cssText = 'display:none; position:fixed; inset:0; background:rgba(15,23,42,0.65); z-index:9999; align-items:center; justify-content:center; padding:16px;';
+            m.innerHTML = `
+                <div style="background:#fff; width:100%; max-width:680px; max-height:90vh; border-radius:16px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 20px 50px rgba(0,0,0,0.3);">
+                    <div style="padding:14px 18px; background:linear-gradient(135deg,#0f766e,#1d4ed8); color:#fff; display:flex; justify-content:space-between; align-items:center;">
+                        <strong id="addActTitle" style="font-size:1rem;">➕ Add Activity</strong>
+                        <button type="button" onclick="document.getElementById('addActivityModal').style.display='none'" style="background:transparent; border:none; color:#fff; font-size:22px; cursor:pointer;">×</button>
+                    </div>
+                    <div style="padding:16px; overflow-y:auto; flex:1;">
+                        <label style="font-size:0.8rem; font-weight:700; color:#334155;">Search & Select Activity (all 61)</label>
+                        <input id="addActSearch" type="text" placeholder="Search activity name or ID..." oninput="filterAddActivityOptions()" style="width:100%; margin-top:6px; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.88rem; box-sizing:border-box;" />
+                        <select id="addActSelect" size="7" style="width:100%; margin-top:8px; padding:6px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.84rem;"></select>
+                        <div style="margin-top:14px; font-size:0.8rem; font-weight:700; color:#334155;">Select up to 5 Photos (<span id="addActPhotoCount">0</span>/5)</div>
+                        <div id="addActPhotosGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(110px, 1fr)); gap:8px; margin-top:8px;"></div>
+                    </div>
+                    <div style="padding:12px 18px; border-top:1px solid #e2e8f0; display:flex; justify-content:flex-end; gap:8px;">
+                        <button type="button" onclick="document.getElementById('addActivityModal').style.display='none'" style="padding:8px 14px; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:8px; font-weight:700; cursor:pointer;">Cancel</button>
+                        <button type="button" onclick="confirmAddActivity()" style="padding:8px 16px; background:#0f766e; color:#fff; border:none; border-radius:8px; font-weight:700; cursor:pointer;">Add Activity</button>
+                    </div>
+                </div>`;
+            document.body.appendChild(m);
+            return m;
+        }
+
+        function filterAddActivityOptions() {
+            const q = (document.getElementById('addActSearch').value || '').trim().toLowerCase();
+            const sel = document.getElementById('addActSelect');
+            const filtered = NMBA_ACTIVITIES_LIST.filter(a => !q || String(a.id).includes(q) || a.name.toLowerCase().includes(q));
+            sel.innerHTML = filtered.map(a => `<option value="${a.id}">[${a.id}] ${a.name}</option>`).join('');
+            if (filtered.length > 0) sel.selectedIndex = 0;
+        }
+
+        async function openAddActivityModal(pIdx) {
+            addActPostIdx = pIdx;
+            addActSelectedPhotos = new Set();
+            const post = lastPosts[pIdx];
+            const m = ensureAddActivityModal();
+            document.getElementById('addActTitle').textContent = `➕ Add Activity — Post #${post.post_no} (${post.branch || ''})`;
+            document.getElementById('addActSearch').value = '';
+            document.getElementById('addActPhotoCount').textContent = '0';
+            filterAddActivityOptions();
+            const grid = document.getElementById('addActPhotosGrid');
+            grid.innerHTML = '<div style="font-size:0.8rem; color:#64748b;">Loading folder photos...</div>';
+            m.style.display = 'flex';
+            try {
+                let photos = folderPhotosCache[post.folder_url];
+                if (!photos && post.folder_url) {
+                    const r = await fetch(PHOTOS_API_URL + '?action=listFolderPhotos&folderUrl=' + encodeURIComponent(post.folder_url));
+                    const j = await r.json();
+                    photos = (j && Array.isArray(j.photos)) ? j.photos : [];
+                    folderPhotosCache[post.folder_url] = photos;
+                }
+                if (!photos || photos.length === 0) {
+                    grid.innerHTML = '<div style="font-size:0.8rem; color:#94a3b8;">No photos found in folder.</div>';
+                    return;
+                }
+                grid.innerHTML = photos.map((fp, i) => {
+                    const thumb = fp.thumbUrl || fp.fullUrl || (fp.id ? `https://drive.google.com/thumbnail?id=${fp.id}&sz=w300` : '');
+                    const safeName = String(fp.name || '').replace(/'/g, "\\'");
+                    return `<div onclick="toggleAddActPhoto(this, '${safeName}')" style="border:2px solid #e2e8f0; border-radius:8px; overflow:hidden; cursor:pointer; background:#f8fafc;">
+                        <img src="${thumb}" style="width:100%; height:78px; object-fit:cover; display:block;" />
+                        <div style="font-size:0.68rem; padding:3px 5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${fp.name || ('Photo ' + (i+1))}</div>
+                    </div>`;
+                }).join('');
+            } catch (e) {
+                grid.innerHTML = '<div style="font-size:0.8rem; color:#dc2626;">Could not load photos.</div>';
+            }
+        }
+
+        function toggleAddActPhoto(card, name) {
+            if (addActSelectedPhotos.has(name)) {
+                addActSelectedPhotos.delete(name);
+                card.style.borderColor = '#e2e8f0';
+            } else {
+                if (addActSelectedPhotos.size >= 5) return;
+                addActSelectedPhotos.add(name);
+                card.style.borderColor = '#0f766e';
+            }
+            document.getElementById('addActPhotoCount').textContent = String(addActSelectedPhotos.size);
+        }
+
+        function confirmAddActivity() {
+            const sel = document.getElementById('addActSelect');
+            const id = parseInt(sel.value, 10);
+            const found = NMBA_ACTIVITIES_LIST.find(a => a.id === id);
+            if (!found || !lastPosts[addActPostIdx]) return;
+            if (!Array.isArray(lastPosts[addActPostIdx].activities)) lastPosts[addActPostIdx].activities = [];
+            lastPosts[addActPostIdx].activities.push({
+                activity_id: found.id,
+                activity_name: found.name,
+                photo_names: Array.from(addActSelectedPhotos)
+            });
+            document.getElementById('addActivityModal').style.display = 'none';
+            renderPosts();
         }
 
         async function fillViaExtension() {
