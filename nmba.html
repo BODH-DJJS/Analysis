@@ -393,7 +393,7 @@
                                 <label style="display:flex; align-items:flex-start; gap:10px; flex:1; min-width:0; cursor:pointer;">
                                     <input type="checkbox" class="nmba-chk" data-p="${pIdx}" data-a="${aIdx}" checked style="width:18px; height:18px; margin-top:2px; cursor:pointer; flex-shrink:0;" />
                                     <div style="min-width:0; flex:1; font-size:0.85rem;">
-                                        <div style="font-weight:800; color:#0f172a;">[ID: ${act.activity_id}] ${act.activity_name || ''}</div>
+                                        <div style="font-weight:800; color:#0f172a;"><span style="color:#0f766e;">${aIdx + 1}.</span> [ID: ${act.activity_id}] ${act.activity_name || ''}</div>
                                         <div style="color:#475569; font-size:0.78rem; margin-top:2px;">📸 ${pList.length} photo(s) selected</div>
                                     </div>
                                 </label>
@@ -421,7 +421,7 @@
                 return `
                     <div class="post-card">
                         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-                            <div style="font-weight:800; font-size:1.04rem; color:#0f172a;">Post #${post.post_no} • ${post.branch || ''} (${post.state || ''})</div>
+                            <div style="font-weight:800; font-size:1.04rem; color:#0f172a;">Post #${post.post_no} • ${post.branch || ''} (${post.state || ''}) <span style="font-size:0.78rem; font-weight:700; color:#0f766e; background:#ccfbf1; padding:2px 9px; border-radius:999px; margin-left:6px;">${acts.length} Activities</span></div>
                             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                                 <button type="button" onclick="openAddActivityModal(${pIdx})" style="padding:4px 11px; background:#eff6ff; color:#1d4ed8; border:1px solid #93c5fd; border-radius:8px; font-size:0.78rem; font-weight:700; cursor:pointer;">➕ Add Activity</button>
                                 ${driveBtn}
@@ -484,9 +484,10 @@
                     const name = String(fp.name || '');
                     const isSel = addActSelectedPhotos.has(name);
                     const safeName = name.replace(/'/g, "\\'");
-                    return `<div onclick="toggleAddActPhoto(this, '${safeName}')" style="border:2px solid ${isSel ? '#0f766e' : '#e2e8f0'}; border-radius:8px; overflow:hidden; cursor:pointer; background:${isSel ? '#ecfdf5' : '#f8fafc'};">
+                    return `<div onclick="toggleAddActPhoto(this, '${safeName}')" style="position:relative; border:2px solid ${isSel ? '#0f766e' : '#e2e8f0'}; border-radius:8px; overflow:hidden; cursor:pointer; background:${isSel ? '#ecfdf5' : '#f8fafc'};">
+                        <span class="sel-tick" style="display:${isSel ? 'flex' : 'none'}; position:absolute; top:5px; left:5px; width:22px; height:22px; border-radius:50%; background:#16a34a; color:#fff; font-size:13px; font-weight:900; align-items:center; justify-content:center; box-shadow:0 2px 6px rgba(0,0,0,0.3);">✓</span>
                         <img src="${thumb}" style="width:100%; height:78px; object-fit:cover; display:block;" />
-                        <div style="font-size:0.68rem; padding:3px 5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${isSel ? '✅ ' : ''}${name || ('Photo ' + (i+1))}</div>
+                        <div style="font-size:0.68rem; padding:3px 5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${name || ('Photo ' + (i+1))}</div>
                     </div>`;
                 }).join('');
             } catch (e) {
@@ -560,7 +561,8 @@
                 grid.innerHTML = photos.map((fp, i) => {
                     const thumb = fp.thumbUrl || fp.fullUrl || (fp.id ? `https://drive.google.com/thumbnail?id=${fp.id}&sz=w300` : '');
                     const safeName = String(fp.name || '').replace(/'/g, "\\'");
-                    return `<div onclick="toggleAddActPhoto(this, '${safeName}')" style="border:2px solid #e2e8f0; border-radius:8px; overflow:hidden; cursor:pointer; background:#f8fafc;">
+                    return `<div onclick="toggleAddActPhoto(this, '${safeName}')" style="position:relative; border:2px solid #e2e8f0; border-radius:8px; overflow:hidden; cursor:pointer; background:#f8fafc;">
+                        <span class="sel-tick" style="display:none; position:absolute; top:5px; left:5px; width:22px; height:22px; border-radius:50%; background:#16a34a; color:#fff; font-size:13px; font-weight:900; align-items:center; justify-content:center; box-shadow:0 2px 6px rgba(0,0,0,0.3);">✓</span>
                         <img src="${thumb}" style="width:100%; height:78px; object-fit:cover; display:block;" />
                         <div style="font-size:0.68rem; padding:3px 5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${fp.name || ('Photo ' + (i+1))}</div>
                     </div>`;
@@ -571,13 +573,18 @@
         }
 
         function toggleAddActPhoto(card, name) {
+            const tick = card.querySelector('.sel-tick');
             if (addActSelectedPhotos.has(name)) {
                 addActSelectedPhotos.delete(name);
                 card.style.borderColor = '#e2e8f0';
+                card.style.background = '#f8fafc';
+                if (tick) tick.style.display = 'none';
             } else {
                 if (addActSelectedPhotos.size >= 5) return;
                 addActSelectedPhotos.add(name);
                 card.style.borderColor = '#0f766e';
+                card.style.background = '#ecfdf5';
+                if (tick) tick.style.display = 'flex';
             }
             document.getElementById('addActPhotoCount').textContent = String(addActSelectedPhotos.size);
         }
