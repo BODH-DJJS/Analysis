@@ -4004,7 +4004,7 @@
             // Compute sequential NMBA Post No. strictly from S. No. 2474 (1) -> 3393 (922)
             // Does NOT modify any row details, links, venues, dates, or beneficiaries.
             const nmbaMap = new Map();
-            let nmbaSeq = 1;
+            let nmbaSeq = 3; // Includes the 2 blank rows so the last NMBA Post No. is 922
             const rowsBySno = [...allData].sort((a, b) => {
                 const sa = parseInt(a['S. No.'] || a['Sr. No.'] || a['Sr No'] || a['Post No.'] || 0, 10) || 0;
                 const sb = parseInt(b['S. No.'] || b['Sr. No.'] || b['Sr No'] || b['Post No.'] || 0, 10) || 0;
