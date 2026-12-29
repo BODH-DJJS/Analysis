@@ -4004,7 +4004,7 @@
             // Compute sequential NMBA Post No. strictly from S. No. 2474 (1) -> 3393 (922)
             // Does NOT modify any row details, links, venues, dates, or beneficiaries.
             const nmbaMap = new Map();
-            let nmbaSeq = 3; // Includes the 2 blank rows so the last NMBA Post No. is 922
+            let nmbaSeq = 1;
             const rowsBySno = [...allData].sort((a, b) => {
                 const sa = parseInt(a['S. No.'] || a['Sr. No.'] || a['Sr No'] || a['Post No.'] || 0, 10) || 0;
                 const sb = parseInt(b['S. No.'] || b['Sr. No.'] || b['Sr No'] || b['Post No.'] || 0, 10) || 0;
@@ -4013,6 +4013,8 @@
             rowsBySno.forEach(r => {
                 const sno = parseInt(r['S. No.'] || r['Sr. No.'] || r['Sr No'] || r['Post No.'] || 0, 10) || 0;
                 if (sno >= 2474 && sno <= 3393 && nmbaSeq <= 922) {
+                    // Exact blank rows in BODH Responses: row 542 (seq 541) and row 693 (seq 692)
+                    if (nmbaSeq === 541 || nmbaSeq === 692) nmbaSeq++;
                     nmbaMap.set(r, nmbaSeq++);
                 }
             });
