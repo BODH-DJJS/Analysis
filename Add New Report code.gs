@@ -322,9 +322,11 @@ function submitReport(formData) {
         else if (h === 'राज्य | State') {
           rowData.push(formData.state || '');
         }
-        // Match the correct state-specific branch column
+        // Match the correct state-specific branch column (handles optional "(IN)", case, and extra spaces)
         else if (h.indexOf('शाखा | Branch') > -1) {
-          if (h.indexOf('(' + formData.state + ')') > -1) {
+          var stClean = String(formData.state || '').replace(/\s*\(IN\)\s*/i, '').trim().toLowerCase();
+          var hClean = h.toLowerCase();
+          if (h.indexOf('(' + formData.state + ')') > -1 || (stClean && hClean.indexOf('(' + stClean) > -1) || (stClean.indexOf('chhattisgarh') > -1 && hClean.indexOf('chhat') > -1)) {
             rowData.push(formData.branch || '');
           } else {
             rowData.push('');
