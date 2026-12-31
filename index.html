@@ -4066,12 +4066,39 @@
                         || d.folderLink || d['MonthFolderLink'] || d['Folder'] || d['Link'] || '';
                     const rowDate = String(d['Full Date'] || d.Date || '');
                     const rowVenue = String(d.Venue || '');
-                    const editCell = folderLink
+                    const editReportBtn = (() => {
+                        try {
+                            const ud = JSON.parse(sessionStorage.getItem('userData') || '{}');
+                            const curEmail = String(ud.email || '').trim().toLowerCase();
+                            const ownerEmail = String(d._submitterEmail || d['Email Address'] || '').trim().toLowerCase();
+                            const isOwnerOrAdmin = curEmail && (curEmail === 'bodh@djjs.org' || (ownerEmail && curEmail === ownerEmail));
+                            const rd = parseDate(d['Full Date'] || d.Date);
+                            const within30 = rd && ((Date.now() - rd.getTime()) / (1000 * 60 * 60 * 24)) <= 30;
+                            if (isOwnerOrAdmin && within30 && folderLink) {
+                                const dtIso = rd.getFullYear() + '-' + String(rd.getMonth() + 1).padStart(2, '0') + '-' + String(rd.getDate()).padStart(2, '0');
+                                const u = new URL('https://script.google.com/macros/s/AKfycbzzqsRbAFr_CFDjAGbkNKPDtkBEujgixXCF7f2F3CcGKHSC_KrSTG4KcFsfDDuQu95W/exec');
+                                u.searchParams.set('editMode', '1');
+                                u.searchParams.set('email', curEmail);
+                                u.searchParams.set('editLink', folderLink);
+                                u.searchParams.set('date', dtIso);
+                                u.searchParams.set('state', d.State || '');
+                                u.searchParams.set('branch', d.Branch || '');
+                                u.searchParams.set('venue', d.Venue || '');
+                                u.searchParams.set('theme', d['Campaign Name'] || '');
+                                u.searchParams.set('male', getCategoryValue(d, 'Men') || d.Male || 0);
+                                u.searchParams.set('female', getCategoryValue(d, 'Women') || d.Female || 0);
+                                u.searchParams.set('children', getCategoryValue(d, 'Children') || 0);
+                                return ` <a href="${u.toString()}" target="_blank" class="view-details-btn" style="text-decoration:none; display:inline-block; margin-top:4px; background:linear-gradient(135deg,#6366f1,#4f46e5); color:#fff;" title="Edit this report (within 30 days)">📝 Edit Report</a>`;
+                            }
+                        } catch (_) {}
+                        return '';
+                    })();
+                    const editCell = (folderLink
                         ? `<button class="view-details-btn"
                               style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);"
                               title="Open this program's Raw folder to upload photos"
                               onclick='openRawFolder(${JSON.stringify(folderLink)}, ${JSON.stringify(rowDate)}, ${JSON.stringify(rowVenue)})'>✏️ Edit / Upload</button>`
-                        : `<span style="color:#bbb; font-size:0.85em;">No folder</span>`;
+                        : `<span style="color:#bbb; font-size:0.85em;">No folder</span>`) + editReportBtn;
                     return `
                         <tr>
                             <td style="font-weight:700; color:#4f46e5; white-space:nowrap;">${postNo}</td>
