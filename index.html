@@ -4073,7 +4073,8 @@
                             const ownerEmail = String(d._submitterEmail || d['Email Address'] || '').trim().toLowerCase();
                             const isOwnerOrAdmin = curEmail && (curEmail === 'bodh@djjs.org' || (ownerEmail && curEmail === ownerEmail));
                             const rd = parseDate(d['Full Date'] || d.Date);
-                            const within30 = rd && ((Date.now() - rd.getTime()) / (1000 * 60 * 60 * 24)) <= 30;
+                            const subDate = parseDate(d._submittedAt || d['Timestamp'] || d.Timestamp || d['Full Date'] || d.Date);
+                            const within30 = subDate && ((Date.now() - subDate.getTime()) / (1000 * 60 * 60 * 24)) <= 30;
                             if (isOwnerOrAdmin && within30 && folderLink) {
                                 const dtIso = rd.getFullYear() + '-' + String(rd.getMonth() + 1).padStart(2, '0') + '-' + String(rd.getDate()).padStart(2, '0');
                                 const u = new URL('https://script.google.com/macros/s/AKfycbzzqsRbAFr_CFDjAGbkNKPDtkBEujgixXCF7f2F3CcGKHSC_KrSTG4KcFsfDDuQu95W/exec');
