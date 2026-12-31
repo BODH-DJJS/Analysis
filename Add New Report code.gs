@@ -12,7 +12,8 @@ function doGet(e) {
   var template = HtmlService.createTemplateFromFile('index');
   var p = (e && e.parameter) ? e.parameter : {};
   template.userEmail = p.email || '';
-  template.prefillJson = JSON.stringify({
+
+  var prefill = {
     editMode: p.editMode === '1',
     editLink: p.editLink || '',
     date: p.date || '',
@@ -22,8 +23,53 @@ function doGet(e) {
     male: p.male || '',
     female: p.female || '',
     children: p.children || '',
-    theme: p.theme || ''
-  });
+    theme: p.theme || '',
+    executingTeam: '',
+    activities: '',
+    photos: '',
+    videos: '',
+    pressRelease: '',
+    appreciation: ''
+  };
+
+  // Load FULL existing row directly from BODH Responses when editMode=1
+  if (prefill.editMode && prefill.editLink) {
+    try {
+      var ss = SpreadsheetApp.openById(SHEET_ID);
+      var sh = ss.getSheetByName(SHEET_TAB_NAME);
+      if (sh) {
+        var vals = sh.getDataRange().getDisplayValues();
+        var headers = vals[0].map(function(h) { return String(h || '').trim(); });
+        var targetUrl = String(prefill.editLink).trim();
+        for (var r = 1; r < vals.length; r++) {
+          if (String(vals[r][45] || '').trim() === targetUrl) {
+            for (var c = 0; c < headers.length; c++) {
+              var h = headers[c];
+              var v = String(vals[r][c] || '').trim();
+              if (!v) continue;
+              if (h.indexOf('कार्यकारी टीम') > -1 || h.indexOf('Executing Team') > -1) prefill.executingTeam = v;
+              else if (h.indexOf('संचालित गतिविधियाँ') > -1) prefill.activities = v;
+              else if (h.indexOf('फोटोज़') > -1 || h.indexOf('फोटोज़') > -1 || h.indexOf('Photos') > -1 || h.indexOf('Photographs') > -1) prefill.photos = v;
+              else if (h.indexOf('वीडियो') > -1 || h.indexOf('Videos') > -1) prefill.videos = v;
+              else if (h.indexOf('प्रैस विज्ञप्ति') > -1 || h.indexOf('Press Release') > -1 || h.indexOf('Press Coverage') > -1) prefill.pressRelease = v;
+              else if (h.indexOf('प्रशंसा पत्र') > -1 || h.indexOf('Appreciation Letter') > -1) prefill.appreciation = v;
+              else if (h.indexOf('आयोजक / Organizer') > -1) prefill.organizer = v;
+              else if (h.indexOf('भागीदार / प्रायोजक') > -1) prefill.partner = v;
+              else if (h.indexOf('कोई विशेष जानकारी') > -1) prefill.observation = v;
+              else if (h.indexOf('प्रचार माध्यम') > -1) prefill.publicity = v;
+              else if (h.indexOf('ज्ञान दीक्षा') > -1) prefill.initiatedCount = v;
+              else if (h.indexOf('फीडबैक') > -1) prefill.feedback = v;
+            }
+            break;
+          }
+        }
+      }
+    } catch (err) {
+      console.error('prefill load error:', err);
+    }
+  }
+
+  template.prefillJson = JSON.stringify(prefill);
   return template.evaluate()
       .setTitle('BODH Event Reporting Form')
       .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)

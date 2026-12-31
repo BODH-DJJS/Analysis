@@ -411,6 +411,33 @@
           if (dEl && dEl._flatpickr) dEl._flatpickr.setDate(prefillData.date, true);
           else if (dEl) dEl.value = prefillData.date;
         }
+        if (prefillData.executingTeam && document.getElementById('executingTeam')) {
+          document.getElementById('executingTeam').value = prefillData.executingTeam;
+        }
+        if (prefillData.organizer && document.getElementById('organizer')) document.getElementById('organizer').value = prefillData.organizer;
+        if (prefillData.partner && document.getElementById('partner')) document.getElementById('partner').value = prefillData.partner;
+        if (prefillData.observation && document.getElementById('observation')) document.getElementById('observation').value = prefillData.observation;
+        if (prefillData.publicity && document.getElementById('publicity')) document.getElementById('publicity').value = prefillData.publicity;
+        if (prefillData.initiatedCount && document.getElementById('initiatedCount')) document.getElementById('initiatedCount').value = prefillData.initiatedCount;
+        if (prefillData.feedback && document.getElementById('feedback')) document.getElementById('feedback').value = prefillData.feedback;
+        if (prefillData.photos && document.getElementById('photos')) document.getElementById('photos').value = prefillData.photos;
+        if (prefillData.videos && document.getElementById('videos')) document.getElementById('videos').value = prefillData.videos;
+        if (prefillData.pressRelease && document.getElementById('pressRelease')) document.getElementById('pressRelease').value = prefillData.pressRelease;
+        if (prefillData.appreciation && document.getElementById('appreciation')) document.getElementById('appreciation').value = prefillData.appreciation;
+        if (prefillData.activities) {
+          const actList = String(prefillData.activities).split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+          document.querySelectorAll('input[name="activityCb"]').forEach(cb => {
+            const val = String(cb.value || '').trim().toLowerCase();
+            if (actList.some(a => a === val || val.includes(a) || a.includes(val))) cb.checked = true;
+          });
+        }
+        if (prefillData.editLink) {
+          const linkNote = document.createElement('div');
+          linkNote.style.cssText = 'background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46;padding:10px 14px;border-radius:8px;margin:10px 0;font-size:0.88rem;font-weight:600;';
+          linkNote.innerHTML = '📁 Existing Media Folder: <a href="' + prefillData.editLink + '" target="_blank" style="color:#047857;text-decoration:underline;">Open Existing Drive Folder</a> (already uploaded — no need to re-upload!)';
+          const formEl = document.querySelector('form') || document.body;
+          formEl.insertBefore(linkNote, formEl.firstChild);
+        }
       }
     }
 
