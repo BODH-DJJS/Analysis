@@ -582,7 +582,7 @@
     document.getElementById('bodhForm').addEventListener('submit', function(e) {
       e.preventDefault();
       const photosSelected = document.getElementById('val-Photos').value;
-      if (photosSelected === 'No') {
+      if (photosSelected === 'No' && !(prefillData && prefillData.editMode)) {
         customAlert("📷 Photos are mandatory! Please click the 'Upload' button for Photos, wait for the folder to be created, and upload at least 1 photo before submitting.");
         return;
       }
