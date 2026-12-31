@@ -10,7 +10,20 @@ var NOTIFICATION_EMAIL = 'bodh@djjs.org';
 // Serve the HTML form
 function doGet(e) {
   var template = HtmlService.createTemplateFromFile('index');
-  template.userEmail = (e && e.parameter && e.parameter.email) ? e.parameter.email : '';
+  var p = (e && e.parameter) ? e.parameter : {};
+  template.userEmail = p.email || '';
+  template.prefillJson = JSON.stringify({
+    editMode: p.editMode === '1',
+    editLink: p.editLink || '',
+    date: p.date || '',
+    state: p.state || '',
+    branch: p.branch || '',
+    venue: p.venue || '',
+    male: p.male || '',
+    female: p.female || '',
+    children: p.children || '',
+    theme: p.theme || ''
+  });
   return template.evaluate()
       .setTitle('BODH Event Reporting Form')
       .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
@@ -211,61 +224,67 @@ function submitReport(formData) {
       return { error: "Beneficiary count cannot be 0. Please enter at least 1 participant under Male, Female, or Children." };
     }
     
-    // Check file limits before creating core structure or writing to sheet
-    var dateFolderForCheck = getPathToDateFolder(formData);
-    
-    var rawIter = dateFolderForCheck.getFoldersByName('Raw');
-    var rawFolder = rawIter.hasNext() ? rawIter.next() : null;
-    
-    var limitErrors = [];
-    
-    function checkLimit(fName, min, isSelected) {
-       var count = 0;
-       var zipFiles = [];
-       if (rawFolder) {
-         var iter = rawFolder.getFoldersByName(fName);
-         if (iter.hasNext()) {
-            var mediaFolder = iter.next();
-            // Count files
-            var files = mediaFolder.getFiles();
-            while(files.hasNext()) {
-              var f = files.next();
-              var fNameLower = String(f.getName() || '').toLowerCase();
-              var fMime = String(f.getMimeType() || '').toLowerCase();
-              var isArchive = /\.(zip|rar|7z|tar|gz)$/i.test(fNameLower) || fMime.indexOf('zip') > -1 || fMime.indexOf('rar') > -1 || fMime.indexOf('7z') > -1;
-              if (isArchive) {
-                zipFiles.push(f.getName());
-              } else {
-                count++;
-              }
-            }
-            // Count subfolders
-            var folders = mediaFolder.getFolders();
-            while(folders.hasNext()) { folders.next(); count++; }
-         }
-       }
-       if (zipFiles.length > 0) {
-         limitErrors.push(fName + ": ZIP/archive files are not allowed (" + zipFiles.join(', ') + "). Please remove the ZIP file and upload individual files only.");
-       }
-       if (isSelected === 'Yes') {
-         if (count < min) limitErrors.push(fName + ": You must upload at least " + min + " file(s) or folder(s).");
-         // Note: Max limits (40 for photos, 15 for videos) cannot be enforced by blocking submission 
-         // because users on Shared Drives cannot delete files if they accidentally upload too many!
-       }
-    }
-    
-    checkLimit('Photos', 1, formData.photos);
-    checkLimit('Videos', 0, formData.videos);
-    checkLimit('Press Release', 0, formData.pressRelease);
-    checkLimit('Appreciation', 0, formData.appreciation);
-    
-    if (limitErrors.length > 0) {
-      lock.releaseLock();
-      return { error: "FILE_LIMIT_ERROR", messages: limitErrors.join('\n') };
-    }
+    var isEditMode = !!formData.editMode && !!formData.editLink;
+    var folderLink = '';
 
-    // 1. Finalize Folder Structure silently
-    var folderLink = finalizeFolderStructure(formData);
+    if (isEditMode) {
+      // Reuse existing Drive folder link — no re-upload or duplicate folder creation needed
+      folderLink = formData.editLink;
+    } else {
+      // Check file limits before creating core structure or writing to sheet
+      var dateFolderForCheck = getPathToDateFolder(formData);
+      
+      var rawIter = dateFolderForCheck.getFoldersByName('Raw');
+      var rawFolder = rawIter.hasNext() ? rawIter.next() : null;
+      
+      var limitErrors = [];
+      
+      function checkLimit(fName, min, isSelected) {
+         var count = 0;
+         var zipFiles = [];
+         if (rawFolder) {
+           var iter = rawFolder.getFoldersByName(fName);
+           if (iter.hasNext()) {
+              var mediaFolder = iter.next();
+              // Count files
+              var files = mediaFolder.getFiles();
+              while(files.hasNext()) {
+                var f = files.next();
+                var fNameLower = String(f.getName() || '').toLowerCase();
+                var fMime = String(f.getMimeType() || '').toLowerCase();
+                var isArchive = /\.(zip|rar|7z|tar|gz)$/i.test(fNameLower) || fMime.indexOf('zip') > -1 || fMime.indexOf('rar') > -1 || fMime.indexOf('7z') > -1;
+                if (isArchive) {
+                  zipFiles.push(f.getName());
+                } else {
+                  count++;
+                }
+              }
+              // Count subfolders
+              var folders = mediaFolder.getFolders();
+              while(folders.hasNext()) { folders.next(); count++; }
+           }
+         }
+         if (zipFiles.length > 0) {
+           limitErrors.push(fName + ": ZIP/archive files are not allowed (" + zipFiles.join(', ') + "). Please remove the ZIP file and upload individual files only.");
+         }
+         if (isSelected === 'Yes') {
+           if (count < min) limitErrors.push(fName + ": You must upload at least " + min + " file(s) or folder(s).");
+         }
+      }
+      
+      checkLimit('Photos', 1, formData.photos);
+      checkLimit('Videos', 0, formData.videos);
+      checkLimit('Press Release', 0, formData.pressRelease);
+      checkLimit('Appreciation', 0, formData.appreciation);
+      
+      if (limitErrors.length > 0) {
+        lock.releaseLock();
+        return { error: "FILE_LIMIT_ERROR", messages: limitErrors.join('\n') };
+      }
+
+      // 1. Finalize Folder Structure silently
+      folderLink = finalizeFolderStructure(formData);
+    }
 
     // 2. Save to Sheet
     var ss = SpreadsheetApp.openById(SHEET_ID);
@@ -406,7 +425,24 @@ function submitReport(formData) {
       }
     }
 
-      sheet.appendRow(rowData);
+      if (isEditMode && dIdx === 0) {
+        // Update the existing row in place instead of creating a duplicate
+        var allVals = sheet.getDataRange().getDisplayValues();
+        var updatedRow = -1;
+        for (var rr = 1; rr < allVals.length; rr++) {
+          if (String(allVals[rr][45] || '').trim() === String(folderLink).trim()) {
+            updatedRow = rr + 1;
+            break;
+          }
+        }
+        if (updatedRow > 0) {
+          sheet.getRange(updatedRow, 1, 1, rowData.length).setValues([rowData]);
+        } else {
+          sheet.appendRow(rowData);
+        }
+      } else {
+        sheet.appendRow(rowData);
+      }
     }
 
     // 3. Send Email Notification to Bodh Mail ID

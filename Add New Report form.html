@@ -300,6 +300,8 @@
     }
 
     const passedEmail = <?= JSON.stringify(userEmail) ?>;
+    let prefillData = {};
+    try { prefillData = JSON.parse(<?= JSON.stringify(prefillJson || "{}") ?>); } catch (e) {}
 
         const BRANCHES = {
         "Assam (IN)": ["Dibrugarh"],
@@ -392,6 +394,24 @@
         maxDate: 'today',
         disableMobile: true
       });
+      // Pre-fill only when opened via "Edit Report" from Analysis Portal (normal new form untouched)
+      if (prefillData && prefillData.editMode) {
+        if (prefillData.state) {
+          document.getElementById('state').value = prefillData.state;
+          populateBranches();
+          if (prefillData.branch) document.getElementById('branch').value = prefillData.branch;
+        }
+        if (prefillData.venue) document.getElementById('venue').value = prefillData.venue;
+        if (prefillData.theme) document.getElementById('theme').value = prefillData.theme;
+        if (prefillData.male !== '') document.getElementById('male').value = prefillData.male;
+        if (prefillData.female !== '') document.getElementById('female').value = prefillData.female;
+        if (prefillData.children !== '') document.getElementById('children').value = prefillData.children;
+        if (prefillData.date) {
+          const dEl = document.getElementById('date');
+          if (dEl && dEl._flatpickr) dEl._flatpickr.setDate(prefillData.date, true);
+          else if (dEl) dEl.value = prefillData.date;
+        }
+      }
     }
 
     function populateBranches() {
@@ -562,6 +582,8 @@
         executingTeam: document.getElementById('executingTeam').value,
         date: document.getElementById('date').value,
         dateTo: document.getElementById('dateTo').value,
+        editMode: !!(prefillData && prefillData.editMode),
+        editLink: (prefillData && prefillData.editLink) ? prefillData.editLink : '',
         state: document.getElementById('state').value,
         branch: document.getElementById('branch').value,
         venue: document.getElementById('venue').value,
