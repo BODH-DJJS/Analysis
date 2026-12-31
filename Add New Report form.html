@@ -301,7 +301,7 @@
 
     const passedEmail = <?= JSON.stringify(userEmail) ?>;
     let prefillData = {};
-    try { prefillData = JSON.parse(<?= JSON.stringify(prefillJson || "{}") ?>); } catch (e) {}
+    try { prefillData = <?!= prefillJson || '{}' ?>; } catch (e) {}
 
         const BRANCHES = {
         "Assam (IN)": ["Dibrugarh"],
